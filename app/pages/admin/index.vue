@@ -23,6 +23,39 @@
       </article>
     </section>
 
+    <div class="hidden" aria-hidden="true">
+      <table data-csv-title="Indicateurs">
+        <thead>
+          <tr>
+            <th>Indicateur</th>
+            <th>Valeur</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Clients actifs</td><td>{{ stats.clientsActifs }}</td></tr>
+          <tr><td>Prestataires actifs</td><td>{{ stats.prestatairesActifs }}</td></tr>
+          <tr><td>Crédit XOF</td><td>{{ stats.credit }}</td></tr>
+          <tr><td>Métiers</td><td>{{ stats.metiers }}</td></tr>
+        </tbody>
+      </table>
+      <table data-csv-title="Évolution Prestataires - Clients">
+        <thead>
+          <tr>
+            <th>Période</th>
+            <th>Prestataires</th>
+            <th>Clients</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(label, index) in evolution.labels" :key="`csv-${label}-${index}`">
+            <td>{{ label }}</td>
+            <td>{{ evolution.prestataires[index] ?? 0 }}</td>
+            <td>{{ evolution.clients[index] ?? 0 }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
     <section class="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 class="text-2xl font-semibold text-slate-700">Prestataires - Clients</h2>
@@ -86,7 +119,10 @@
       </div>
 
       <div class="overflow-x-auto rounded-xl border border-slate-200">
-        <table class="min-w-full bg-white text-left text-sm">
+        <table
+          class="min-w-full bg-white text-left text-sm"
+          data-csv-title="Transactions"
+        >
           <thead class="bg-[#020B51] text-white">
             <tr>
               <th class="px-4 py-3 font-medium">Date</th>

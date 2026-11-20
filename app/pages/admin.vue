@@ -333,10 +333,10 @@
                 <button
                   type="button"
                   class="inline-flex items-center gap-2 rounded-full bg-[#020B51] px-4 py-2.5 text-sm font-semibold text-white shadow-sm"
-                  :disabled="isExportingPdf"
-                  @click="exportDashboardPdf"
+                  :disabled="isExportingCsv"
+                  @click="exportDashboardCsv"
                 >
-                  {{ isExportingPdf ? 'Export...' : 'Exporter' }}
+                  {{ isExportingCsv ? 'Export...' : 'Exporter' }}
                 </button>
               </div>
             </div>
@@ -375,7 +375,7 @@ const isAdminLogin = computed(() => {
 })
 const { displayName: adminDisplayNameCookie } = useAdminSessionCookies()
 const dashboardExportRef = ref<HTMLElement | null>(null)
-const isExportingPdf = ref(false)
+const isExportingCsv = ref(false)
 const mobileMenuOpen = ref(false)
 
 const adminDisplayName = computed(() => {
@@ -404,43 +404,53 @@ function closeMobileMenu() {
   mobileMenuOpen.value = false
 }
 
-async function exportDashboardPdf() {
-  if (isExportingPdf.value || !dashboardExportRef.value) return
-  isExportingPdf.value = true
+function csvCell(value: string) {
+  return `"${value.replace(/\s+/g, ' ').trim().replace(/"/g, '""')}"`
+}
+
+function exportDashboardCsv() {
+  if (isExportingCsv.value || !dashboardExportRef.value) return
+  isExportingCsv.value = true
   try {
-    const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
-      import('html2canvas'),
-      import('jspdf'),
-    ])
-
     const element = dashboardExportRef.value
-    const canvas = await html2canvas(element, {
-      scale: 2,
-      useCORS: true,
-      backgroundColor: '#f3f3f3',
+    const tables = Array.from(element.querySelectorAll<HTMLTableElement>('table'))
+    const lines: string[] = []
+
+    for (const table of tables) {
+      const rows = Array.from(table.querySelectorAll('tr'))
+      if (!rows.length) continue
+
+      if (lines.length) lines.push('')
+      const title = table.dataset.csvTitle?.trim()
+      if (title) lines.push(csvCell(title))
+
+      for (const row of rows) {
+        const cells = Array.from(row.querySelectorAll<HTMLElement>('th, td'))
+        if (!cells.length) continue
+        lines.push(cells.map((cell) => csvCell(cell.textContent ?? '')).join(';'))
+      }
+    }
+
+    if (!lines.length) {
+      console.warn('Aucune donnée tabulaire à exporter en CSV.')
+      return
+    }
+
+    const blob = new Blob([`\uFEFF${lines.join('\r\n')}`], {
+      type: 'text/csv;charset=utf-8',
     })
-
-    const imageData = canvas.toDataURL('image/png')
-    const pdf = new jsPDF({
-      orientation: canvas.width > canvas.height ? 'landscape' : 'portrait',
-      unit: 'mm',
-      format: 'a4',
-    })
-
-    const pageWidth = pdf.internal.pageSize.getWidth()
-    const pageHeight = pdf.internal.pageSize.getHeight()
-    const ratio = Math.min(pageWidth / canvas.width, pageHeight / canvas.height)
-    const imgWidth = canvas.width * ratio
-    const imgHeight = canvas.height * ratio
-    const x = (pageWidth - imgWidth) / 2
-    const y = 8
-
-    pdf.addImage(imageData, 'PNG', x, y, imgWidth, imgHeight)
-    pdf.save(`dashboard-admin-${new Date().toISOString().slice(0, 10)}.pdf`)
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `dashboard-admin-${new Date().toISOString().slice(0, 10)}.csv`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
   } catch (error) {
-    console.error('Erreur export PDF:', error)
+    console.error('Erreur export CSV:', error)
   } finally {
-    isExportingPdf.value = false
+    isExportingCsv.value = false
   }
 }
 
