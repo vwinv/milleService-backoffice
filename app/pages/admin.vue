@@ -590,7 +590,12 @@ function closeMobileMenu() {
 async function exportCurrentTable() {
   if (isExporting.value || !dashboardExportRef.value) return
   isExporting.value = true
+  const exportAllRows = useAdminExportAllRows()
+  exportAllRows.value = true
   try {
+    // Laisse Vue rendre toutes les lignes (pas seulement la page de 10).
+    await nextTick()
+    await nextTick()
     await exportAdminTablesToXlsx(dashboardExportRef.value, route.path)
   } catch (error) {
     console.error('Erreur export Excel:', error)
@@ -600,6 +605,7 @@ async function exportCurrentTable() {
         : 'Export Excel impossible.'
     window.alert(message)
   } finally {
+    exportAllRows.value = false
     isExporting.value = false
   }
 }

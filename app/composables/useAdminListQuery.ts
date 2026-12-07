@@ -1,5 +1,10 @@
 export const ADMIN_LIST_PAGE_SIZE = 10
 
+/** Pendant un export XLSX : afficher toutes les lignes (pas seulement la page courante). */
+export function useAdminExportAllRows() {
+  return useState('admin-export-all-rows', () => false)
+}
+
 /** Recherche globale du header admin (filtrage local des listes). */
 export function useAdminListSearch() {
   const search = useState('admin-list-search', () => '')
@@ -67,6 +72,7 @@ export function paginateRows<T>(
  */
 export function useAdminListQuery<T>(source: Ref<T[]> | ComputedRef<T[]>) {
   const { search } = useAdminListSearch()
+  const exportAllRows = useAdminExportAllRows()
   const page = ref(1)
 
   const filtered = computed(() => filterRowsBySearch(toValue(source), search.value))
@@ -75,6 +81,8 @@ export function useAdminListQuery<T>(source: Ref<T[]> | ComputedRef<T[]>) {
   const totalPages = computed(() => Math.max(1, Math.ceil(total.value / ADMIN_LIST_PAGE_SIZE)))
 
   const pageItems = computed(() => {
+    // Export Excel : tout le tableau filtré, pas seulement la page de 10.
+    if (exportAllRows.value) return filtered.value
     const start = (page.value - 1) * ADMIN_LIST_PAGE_SIZE
     return filtered.value.slice(start, start + ADMIN_LIST_PAGE_SIZE)
   })
