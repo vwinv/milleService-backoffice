@@ -1,185 +1,117 @@
 <template>
-  <div class="space-y-4">
-    <section class="grid gap-3 md:grid-cols-3">
-      <article class="rounded-2xl bg-white p-5 shadow-sm">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <p class="text-xs font-semibold uppercase text-slate-500">Total solde</p>
-            <p class="mt-2 text-2xl font-semibold text-slate-800 sm:text-3xl">{{ formatFcfa(summary.totalSolde) }}</p>
-            <p class="mt-2 text-xs text-slate-400">Total cumulé</p>
-          </div>
-          <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-600" aria-hidden="true">
-            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-3h6a3 3 0 1 0 0-6H9a3 3 0 1 1 0-6h7.5" />
-            </svg>
-          </span>
-        </div>
-      </article>
-      <article class="rounded-2xl bg-white p-5 shadow-sm">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <p class="text-xs font-semibold uppercase text-slate-500">Crédit</p>
-            <p class="mt-2 text-2xl font-semibold text-emerald-600 sm:text-3xl">{{ formatFcfa(summary.credit) }}</p>
-            <p class="mt-2 text-xs text-slate-400">Total cumulé</p>
-          </div>
-          <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600" aria-hidden="true">
-            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-3h6a3 3 0 1 0 0-6H9a3 3 0 1 1 0-6h7.5" />
-            </svg>
-          </span>
-        </div>
-      </article>
-      <article class="rounded-2xl bg-white p-5 shadow-sm">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <p class="text-xs font-semibold uppercase text-slate-500">Retrait</p>
-            <p class="mt-2 text-2xl font-semibold text-rose-600 sm:text-3xl">{{ formatFcfa(summary.retraitTotal) }}</p>
-            <p class="mt-2 text-xs text-slate-400">Total cumulé</p>
-          </div>
-          <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-600" aria-hidden="true">
-            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-3h6a3 3 0 1 0 0-6H9a3 3 0 1 1 0-6h7.5" />
-            </svg>
-          </span>
-        </div>
-      </article>
-    </section>
-
-    <section class="grid gap-4 lg:grid-cols-2">
-      <article class="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
-        <p class="text-sm font-semibold text-slate-700">Solde Mille Services</p>
-        <div class="mt-4 flex items-center justify-between rounded-2xl bg-[#020B51] px-4 py-5 text-white">
-          <span class="text-xl font-semibold tracking-tight sm:text-2xl">
-            {{ showSoldeMs ? formatFcfaCompact(summary.soldeMilleServices) : '•••••••' }} FCFA
-          </span>
-          <button
-            type="button"
-            class="rounded-full p-2 text-white/90 hover:bg-white/10"
-            aria-label="Afficher ou masquer le solde"
-            @click="showSoldeMs = !showSoldeMs"
-          >
-            <svg v-if="showSoldeMs" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-            </svg>
-            <svg v-else class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.242 4.242L9.88 9.88" />
-            </svg>
-          </button>
-        </div>
-        <div class="mt-4 flex flex-wrap gap-2">
-          <button
-            type="button"
-            class="inline-flex items-center gap-2 rounded-full bg-[#020B51] px-4 py-2.5 text-sm font-semibold text-white shadow-sm"
-          >
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
-            </svg>
-            Geler
-          </button>
-          <button
-            type="button"
-            class="inline-flex items-center gap-2 rounded-full bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-orange-600"
-            @click="openRetraitModal"
-          >
-            Retirer
-          </button>
-        </div>
-      </article>
-
-      <article class="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
-        <p class="text-sm font-semibold text-slate-700">Soldes prestataire</p>
-        <div class="mt-4 flex items-center justify-between rounded-2xl bg-[#020B51] px-4 py-5 text-white">
-          <span class="text-xl font-semibold tracking-tight sm:text-2xl">
-            {{ showSoldePrest ? formatFcfaCompact(summary.soldesPrestataires) : '•••••••' }} FCFA
-          </span>
-          <button
-            type="button"
-            class="rounded-full p-2 text-white/90 hover:bg-white/10"
-            aria-label="Afficher ou masquer le solde"
-            @click="showSoldePrest = !showSoldePrest"
-          >
-            <svg v-if="showSoldePrest" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-            </svg>
-            <svg v-else class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.242 4.242L9.88 9.88" />
-            </svg>
-          </button>
-        </div>
-        <div class="mt-4 flex flex-wrap gap-2">
-          <button
-            type="button"
-            class="inline-flex items-center gap-2 rounded-full bg-[#020B51] px-4 py-2.5 text-sm font-semibold text-white shadow-sm"
-          >
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
-            </svg>
-            Geler
-          </button>
-        </div>
-      </article>
-    </section>
-
-    <section class="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
-      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 class="text-xl font-semibold text-slate-800">Transaction</h2>
-        <div class="flex gap-2">
-          <button
-            type="button"
-            class="rounded-full px-5 py-2 text-sm font-medium transition"
-            :class="
-              txTab === 'ms'
-                ? 'bg-slate-200 text-slate-900'
-                : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
-            "
-            @click="txTab = 'ms'"
-          >
-            Mille Services
-          </button>
-          <button
-            type="button"
-            class="rounded-full px-5 py-2 text-sm font-medium transition"
-            :class="
-              txTab === 'prestataire'
-                ? 'bg-slate-200 text-slate-900'
-                : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
-            "
-            @click="txTab = 'prestataire'"
-          >
-            Prestataire
-          </button>
-        </div>
+  <div class="space-y-5">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h1 class="text-[28px] font-bold leading-tight text-[#020B51] sm:text-[32px]">
+          Wallet
+          <span class="rounded-[14px] bg-[#6B8CFF] px-[0.28em] text-white">finances</span>
+        </h1>
+        <p class="mt-1 text-sm text-[#8B8EA3]">
+          Soldes et transactions de la plateforme.
+        </p>
       </div>
+    </div>
 
-      <div class="overflow-x-auto rounded-xl border border-slate-200">
-        <table class="min-w-full bg-white text-left text-sm">
-          <thead class="bg-[#020B51] text-white">
+    <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <article class="rounded-[24px] bg-[#020B51] p-5 text-white shadow-[0_8px_24px_rgba(2,11,81,0.12)]">
+        <p class="text-xs font-semibold uppercase tracking-wide text-[#C9CFF0]">Wallet général</p>
+        <p class="mt-2 text-xl font-bold sm:text-2xl">{{ formatFcfa(summary.totalSolde) }}</p>
+        <p class="mt-2 text-xs text-[#A8B0D8]">
+          Snapshot · caisse maître
+        </p>
+      </article>
+      <article class="rounded-[24px] bg-[#FFC000] p-5 text-[#020B51] shadow-[0_8px_24px_rgba(255,192,0,0.2)]">
+        <p class="text-xs font-semibold uppercase tracking-wide text-[#5B4A00]">Wallet Mille Services</p>
+        <p class="mt-2 text-xl font-bold sm:text-2xl">{{ formatFcfa(summary.walletMilleServices) }}</p>
+        <p class="mt-2 text-xs text-[#5B4A00]/80">
+          Commissions + abonnements (entreprise &amp; prestataire)
+        </p>
+      </article>
+      <article class="rounded-[24px] bg-[#EEF0F4] p-5">
+        <p class="text-xs font-semibold uppercase tracking-wide text-[#5B6180]">Abonnements</p>
+        <div class="mt-3 grid gap-4 sm:grid-cols-2">
+          <div>
+            <p class="text-[12px] font-semibold text-[#8B8EA3]">Prestataires</p>
+            <p class="mt-1 text-xl font-bold text-[#020B51] sm:text-2xl">
+              {{ formatFcfa(summary.totalAbonnementsPrestataire) }}
+            </p>
+          </div>
+          <div>
+            <p class="text-[12px] font-semibold text-[#8B8EA3]">Entreprises</p>
+            <p class="mt-1 text-xl font-bold text-[#020B51] sm:text-2xl">
+              {{ formatFcfa(summary.abonnementsEntreprise) }}
+            </p>
+          </div>
+        </div>
+      </article>
+      <article class="admin-table-card p-5">
+        <p class="text-xs font-semibold uppercase tracking-wide text-[#8B8EA3]">Commission Mille Services</p>
+        <p class="mt-2 text-xl font-bold text-[#127A45] sm:text-2xl">{{ formatFcfa(summary.commissionMilleService) }}</p>
+        <p class="mt-2 text-xs text-[#8B8EA3]">Cumul commissions prestations</p>
+      </article>
+      <article class="admin-table-card p-5">
+        <p class="text-xs font-semibold uppercase tracking-wide text-[#8B8EA3]">Solde prestataire</p>
+        <p class="mt-2 text-xl font-bold text-[#020B51] sm:text-2xl">{{ formatFcfa(summary.soldePrestataire) }}</p>
+        <p class="mt-2 text-xs text-[#8B8EA3]">Snapshot · sommes des wallets prestataires</p>
+      </article>
+      <article class="admin-table-card p-5">
+        <p class="text-xs font-semibold uppercase tracking-wide text-[#8B8EA3]">Total retiré</p>
+        <p class="mt-2 text-xl font-bold text-rose-600 sm:text-2xl">{{ formatFcfa(summary.totalRetire) }}</p>
+        <p class="mt-2 text-xs text-[#8B8EA3]">Cumul retraits TRAITÉ + retraits plateforme</p>
+      </article>
+    </section>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        v-for="f in txFilters"
+        :key="f.key"
+        type="button"
+        class="admin-filter-pill"
+        :class="txTab === f.key ? 'admin-filter-pill-active' : 'admin-filter-pill-idle'"
+        @click="txTab = f.key"
+      >
+        {{ f.label }} · {{ f.count }}
+      </button>
+    </div>
+
+    <section class="admin-table-card">
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
             <tr>
-              <th class="px-4 py-3 font-medium">Date</th>
-              <th class="px-4 py-3 font-medium">Entité</th>
-              <th class="px-4 py-3 font-medium">Montant</th>
-              <th class="px-4 py-3 font-medium">Wallet</th>
-              <th class="px-4 py-3 font-medium">Statut</th>
+              <th>Date</th>
+              <th>Entité</th>
+              <th>Montant</th>
+              <th>Wallet</th>
+              <th>Statut</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-200 text-slate-600">
-            <tr v-if="txLoading">
-              <td colspan="5" class="px-4 py-8 text-center text-slate-400">Chargement…</td>
+          <tbody>
+            <tr v-if="txLoading" class="admin-table-empty">
+              <td colspan="5" class="px-5 py-10 text-center text-[#8B8EA3]">Chargement…</td>
             </tr>
-            <tr v-else-if="!pageItems.length">
-              <td colspan="5" class="px-4 py-8 text-center text-slate-400">
+            <tr v-else-if="!pageItems.length" class="admin-table-empty">
+              <td colspan="5" class="px-5 py-10 text-center text-[#8B8EA3]">
                 {{ txTab === 'prestataire' ? 'Aucun retrait confirmé.' : 'Aucune transaction.' }}
               </td>
             </tr>
             <tr v-for="tx in pageItems" :key="tx.id">
-              <td class="whitespace-nowrap px-4 py-3">{{ formatDate(tx.date) }}</td>
-              <td class="px-4 py-3 font-medium text-slate-800">{{ entiteLabel(tx) }}</td>
-              <td class="px-4 py-3">{{ tx.montant == null ? '—' : formatFcfa(tx.montant) }}</td>
-              <td class="px-4 py-3">{{ tx.wallet }}</td>
-              <td class="px-4 py-3 font-medium" :class="statusClass(tx.statut)">
-                {{ statutLabel(tx.statut) }}
+              <td class="whitespace-nowrap text-[#5B6180]">{{ formatDate(tx.date) }}</td>
+              <td class="font-semibold text-[#020B51]">{{ entiteLabel(tx) }}</td>
+              <td class="font-semibold text-[#020B51]">{{ tx.montant == null ? '—' : formatFcfa(tx.montant) }}</td>
+              <td class="text-[#5B6180]">{{ tx.wallet }}</td>
+              <td>
+                <span
+                  class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold"
+                  :class="statusBadgeClass(tx.statut)"
+                >
+                  <i
+                    class="h-2 w-2 rounded-full"
+                    :class="statusDotClass(tx.statut)"
+                    aria-hidden="true"
+                  />
+                  {{ statutLabel(tx.statut) }}
+                </span>
               </td>
             </tr>
           </tbody>
@@ -193,100 +125,6 @@
         />
       </div>
     </section>
-
-    <Teleport to="body">
-      <div
-        v-if="retraitModalOpen"
-        class="fixed inset-0 z-[70] flex items-center justify-center bg-[#140C44]/50 p-4 backdrop-blur-md"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="wallet-retrait-paiement-title"
-        @click.self="closeRetraitModal"
-      >
-        <div class="relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
-          <div class="flex items-start justify-between gap-3">
-            <h2 id="wallet-retrait-paiement-title" class="text-lg font-semibold text-slate-900">Paiement</h2>
-            <button
-              type="button"
-              class="rounded-full p-1 text-rose-500 transition hover:bg-rose-50"
-              aria-label="Fermer"
-              @click="closeRetraitModal"
-            >
-              <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
-
-          <div class="mt-5 space-y-5">
-            <div>
-              <label class="text-sm font-medium text-slate-700">Montant</label>
-              <input
-                v-model="retraitMontantStr"
-                type="text"
-                inputmode="decimal"
-                placeholder="Ex. 500 000"
-                class="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-800 outline-none focus:border-[#020B51]/40"
-              />
-              <p class="mt-1 text-xs text-slate-400">Montant en XOF (solde disponible : {{ formatFcfaCompact(summary.soldeMilleServices) }} FCFA)</p>
-            </div>
-
-            <div>
-              <p class="text-sm font-medium text-slate-700">Wallet</p>
-              <div class="mt-2 flex flex-wrap gap-2">
-                <button
-                  v-for="opt in payoutOptions"
-                  :key="opt.value"
-                  type="button"
-                  class="flex min-h-[44px] flex-1 items-center justify-center rounded-full px-3 py-2 text-xs font-semibold transition sm:text-sm"
-                  :class="[
-                    opt.class,
-                    selectedPayout === opt.value
-                      ? 'ring-2 ring-[#020B51] ring-offset-2'
-                      : 'opacity-90 hover:opacity-100',
-                  ]"
-                  @click="selectedPayout = opt.value"
-                >
-                  {{ opt.label }}
-                </button>
-              </div>
-            </div>
-
-            <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm leading-snug text-slate-700">
-              <span class="font-semibold text-slate-900">Envoi via SamirPay obligatoire</span>
-              (versement mobile money). « Carte bancaire » n'est pas disponible dans ce flux.
-            </div>
-
-            <div>
-              <label class="text-sm font-medium text-slate-700">Téléphone bénéficiaire</label>
-              <input
-                v-model="accountAliasStr"
-                type="text"
-                inputmode="tel"
-                autocomplete="tel"
-                placeholder="Ex. 77 123 45 67"
-                class="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-800 outline-none focus:border-[#020B51]/40"
-              />
-            </div>
-
-            <p class="rounded-xl bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-600">
-              Envoi immédiat via SamirPay ; le solde Mille Services est débité après confirmation
-              SamirPay (sinon erreur, sans débit).
-            </p>
-          </div>
-
-          <div class="mt-8 flex justify-center">
-            <AdminActionButton
-              class="w-full max-w-xs px-6 py-3 sm:w-auto"
-              :loading="retraitSubmitting"
-              @click="submitRetraitModal"
-            >
-              {{ retraitSubmitting ? 'Traitement…' : 'Enregistrer le retrait' }}
-            </AdminActionButton>
-          </div>
-        </div>
-      </div>
-    </Teleport>
   </div>
 </template>
 
@@ -295,10 +133,13 @@ const { fetchAdminApi } = useAdminFetch()
 
 type WalletSummary = {
   totalSolde: number
-  credit: number
+  walletMilleServices: number
+  totalAbonnementsPrestataire: number
+  abonnementsEntreprise: number
+  commissionMilleService: number
+  soldePrestataire: number
+  totalRetire: number
   soldeMilleServices: number
-  soldesPrestataires: number
-  retraitTotal: number
 }
 
 type AdminTransaction = {
@@ -324,120 +165,49 @@ function unwrapApi<T>(response: unknown): T | undefined {
 
 const summary = reactive<WalletSummary>({
   totalSolde: 0,
-  credit: 0,
+  walletMilleServices: 0,
+  totalAbonnementsPrestataire: 0,
+  abonnementsEntreprise: 0,
+  commissionMilleService: 0,
+  soldePrestataire: 0,
+  totalRetire: 0,
   soldeMilleServices: 0,
-  soldesPrestataires: 0,
-  retraitTotal: 0,
 })
 
 const transactions = ref<AdminTransaction[]>([])
 const txLoading = ref(true)
 const txTab = ref<'ms' | 'prestataire'>('ms')
-const showSoldeMs = ref(true)
-const showSoldePrest = ref(true)
 
-type PayoutMethod = 'ORANGE_MONEY' | 'WAVE' | 'FREE_MONEY' | 'RIB'
-
-const retraitModalOpen = ref(false)
-const retraitMontantStr = ref('')
-const selectedPayout = ref<PayoutMethod>('ORANGE_MONEY')
-const retraitSubmitting = ref(false)
-const payWithPaydunya = ref(true)
-const accountAliasStr = ref('')
-
-const payoutOptions: { value: PayoutMethod; label: string; class: string }[] = [
-  { value: 'ORANGE_MONEY', label: 'Orange Money', class: 'bg-black text-white' },
-  { value: 'WAVE', label: 'Wave', class: 'bg-sky-400 text-white' },
-  {
-    value: 'FREE_MONEY',
-    label: 'Free Money',
-    class: 'border-2 border-red-500 bg-white text-slate-900',
-  },
-]
-
-function parseMontantXof(raw: string): number | null {
-  const cleaned = raw.replace(/\s/g, '').replace(',', '.').trim()
-  if (!cleaned) return null
-  const n = Number(cleaned)
-  if (!Number.isFinite(n) || n <= 0) return null
-  return Math.round(n * 100) / 100
+function isMsTransaction(t: AdminTransaction) {
+  return (
+    t.category === 'PAIEMENT_PRESTATION' ||
+    t.category === 'PAIEMENT_ABONNEMENT' ||
+    t.category === 'RETRAIT_PLATEFORME'
+  )
 }
 
-function openRetraitModal() {
-  retraitMontantStr.value = ''
-  selectedPayout.value = 'ORANGE_MONEY'
-  payWithPaydunya.value = true
-  accountAliasStr.value = ''
-  retraitModalOpen.value = true
+function isPrestataireTransaction(t: AdminTransaction) {
+  return t.category === 'RETRAIT_PRESTATAIRE' && t.statut === 'Retrait'
 }
 
-function closeRetraitModal() {
-  if (retraitSubmitting.value) return
-  retraitModalOpen.value = false
-}
-
-async function submitRetraitModal() {
-  const amount = parseMontantXof(retraitMontantStr.value)
-  if (amount == null) {
-    window.alert('Saisissez un montant valide.')
-    return
-  }
-  if (amount > summary.soldeMilleServices) {
-    window.alert('Le montant dépasse le solde Mille Services disponible.')
-    return
-  }
-  if (selectedPayout.value === 'RIB') {
-    window.alert('Carte bancaire (RIB) n’est pas disponible pour ce retrait.')
-    return
-  }
-  if (!accountAliasStr.value.trim()) {
-    window.alert('Indiquez le téléphone du bénéficiaire (obligatoire via SamirPay).')
-    return
-  }
-  retraitSubmitting.value = true
-  try {
-    await fetchAdminApi(
-      '/admin/wallet/general/withdraw',
-      {
-        body: {
-          amount,
-          payoutMethod: selectedPayout.value,
-          payWithPaydunya: true,
-          accountAlias: accountAliasStr.value.trim(),
-        },
-      },
-      'POST',
-    )
-    closeRetraitModal()
-    await loadSummary()
-    await loadTransactions()
-  } catch (e) {
-    console.error(e)
-    const msg =
-      (e as { data?: { message?: string } })?.data?.message ??
-      (e as Error)?.message ??
-      'Retrait impossible pour le moment.'
-    window.alert(typeof msg === 'string' ? msg : 'Retrait impossible.')
-  } finally {
-    retraitSubmitting.value = false
-  }
-}
-
-/** Prestataire : uniquement retraits confirmés (TRAITE → statut « Retrait »), pas les demandes en attente / refusées. */
 const filteredTransactions = computed(() => {
   const list = transactions.value
-  if (txTab.value === 'ms') {
-    return list.filter(
-      (t) =>
-        t.category === 'PAIEMENT_PRESTATION' ||
-        t.category === 'PAIEMENT_ABONNEMENT' ||
-        t.category === 'RETRAIT_PLATEFORME',
-    )
-  }
-  return list.filter(
-    (t) => t.category === 'RETRAIT_PRESTATAIRE' && t.statut === 'Retrait',
-  )
+  if (txTab.value === 'ms') return list.filter(isMsTransaction)
+  return list.filter(isPrestataireTransaction)
 })
+
+const txFilters = computed(() => [
+  {
+    key: 'ms' as const,
+    label: 'Mille Services',
+    count: transactions.value.filter(isMsTransaction).length,
+  },
+  {
+    key: 'prestataire' as const,
+    label: 'Prestataire',
+    count: transactions.value.filter(isPrestataireTransaction).length,
+  },
+])
 
 const {
   page,
@@ -462,10 +232,13 @@ async function loadSummary() {
     const payload = unwrapApi<WalletSummary>(response)
     if (payload) {
       summary.totalSolde = payload.totalSolde ?? 0
-      summary.credit = payload.credit ?? 0
+      summary.walletMilleServices = payload.walletMilleServices ?? 0
+      summary.totalAbonnementsPrestataire = payload.totalAbonnementsPrestataire ?? 0
+      summary.abonnementsEntreprise = payload.abonnementsEntreprise ?? 0
+      summary.commissionMilleService = payload.commissionMilleService ?? 0
+      summary.soldePrestataire = payload.soldePrestataire ?? 0
+      summary.totalRetire = payload.totalRetire ?? 0
       summary.soldeMilleServices = payload.soldeMilleServices ?? 0
-      summary.soldesPrestataires = payload.soldesPrestataires ?? 0
-      summary.retraitTotal = payload.retraitTotal ?? 0
     }
   } catch (e) {
     console.error(e)
@@ -492,10 +265,6 @@ function formatFcfa(value: number) {
   return `${sign}${new Intl.NumberFormat('fr-FR').format(Math.abs(n))} XOF`
 }
 
-function formatFcfaCompact(value: number) {
-  return new Intl.NumberFormat('fr-FR').format(value ?? 0)
-}
-
 function formatDate(value: string) {
   const d = new Date(value)
   if (Number.isNaN(d.getTime())) return value
@@ -519,12 +288,20 @@ function statutLabel(statut: string) {
   return statut
 }
 
-function statusClass(statut: string) {
+function statusBadgeClass(statut: string) {
   const s = statut.toLowerCase()
-  if (s.includes('depot')) return 'text-emerald-600'
-  if (s.includes('retrait')) return 'text-rose-500'
-  if (s.includes('attente')) return 'text-amber-500'
-  return 'text-slate-500'
+  if (s.includes('depot')) return 'bg-[#E7F7EE] text-[#127A45]'
+  if (s.includes('retrait')) return 'bg-[#FFF1F1] text-rose-600'
+  if (s.includes('attente')) return 'bg-[#FFF4E0] text-[#B26A00]'
+  return 'bg-[#EEF0F4] text-[#5B6180]'
+}
+
+function statusDotClass(statut: string) {
+  const s = statut.toLowerCase()
+  if (s.includes('depot')) return 'bg-[#22A35A]'
+  if (s.includes('retrait')) return 'bg-rose-500'
+  if (s.includes('attente')) return 'bg-[#F5A524]'
+  return 'bg-[#8B8EA3]'
 }
 
 useHead({

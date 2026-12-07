@@ -1,199 +1,191 @@
 <template>
-  <div class="space-y-4">
-    <section class="grid gap-3 md:grid-cols-3">
-      <article class="rounded-2xl bg-white p-5 shadow-sm">
-        <p class="text-xs font-semibold uppercase text-slate-500">Total Prestataires</p>
-        <p class="mt-2 text-3xl font-semibold text-slate-800">{{ formatInt(stats.total) }}</p>
-        <p class="mt-2 text-xs text-slate-400">Total cumulé</p>
-      </article>
-      <article class="rounded-2xl bg-white p-5 shadow-sm">
-        <p class="text-xs font-semibold uppercase text-slate-500">Prestataires Actifs</p>
-        <p class="mt-2 text-3xl font-semibold text-emerald-600">{{ formatInt(stats.actifs) }}</p>
-        <p class="mt-2 text-xs text-slate-400">Total cumulé</p>
-      </article>
-      <article class="rounded-2xl bg-white p-5 shadow-sm">
-        <p class="text-xs font-semibold uppercase text-slate-500">Prestataires inactifs</p>
-        <p class="mt-2 text-3xl font-semibold text-rose-600">{{ formatInt(stats.inactifs) }}</p>
-        <p class="mt-2 text-xs text-slate-400">Total cumulé</p>
-      </article>
-    </section>
-
-    <section class="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
-      <div
-        v-if="loadError"
-        class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
-      >
-        {{ loadError }}
+  <div class="space-y-5">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h1 class="text-[28px] font-bold leading-tight text-[#020B51] sm:text-[32px]">
+          Prestataires
+          <span class="rounded-[14px] bg-[#6B8CFF] px-[0.28em] text-white">inscrits</span>
+        </h1>
       </div>
-      <div
-        v-if="actifToggleError"
-        class="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+      <button
+        type="button"
+        class="inline-flex items-center gap-2 rounded-full bg-[#020B51] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#020B51]/90"
+        @click="openCreateModal"
       >
-        {{ actifToggleError }}
-      </div>
+        <span class="text-lg leading-none">+</span>
+        Ajouter un prestataire
+      </button>
+    </div>
 
-      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            class="rounded-full px-6 py-2 text-sm font-medium transition"
-            :class="activeTab === 'actifs' ? 'bg-[#020B51] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
-            @click="activeTab = 'actifs'"
-          >
-            Actifs
-          </button>
-          <button
-            type="button"
-            class="rounded-full px-6 py-2 text-sm font-medium transition"
-            :class="activeTab === 'inactifs' ? 'bg-[#020B51] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
-            @click="activeTab = 'inactifs'"
-          >
-            Inactifs
-          </button>
-
-          <details ref="serviceFilterDetailsRef" class="relative">
-            <summary
-              class="list-none cursor-pointer rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300 [&::-webkit-details-marker]:hidden"
-            >
-              <span class="inline-flex items-center gap-2">
-                Métier(s)
-                <span
-                  v-if="selectedServiceFilterIds.length"
-                  class="rounded-full bg-[#020B51] px-2 py-0.5 text-xs text-white"
-                >
-                  {{ selectedServiceFilterIds.length }}
-                </span>
-              </span>
-            </summary>
-            <div
-              class="absolute left-0 z-20 mt-2 w-[min(100vw-2rem,280px)] rounded-xl border border-slate-200 bg-white p-2 shadow-lg"
-            >
-              <p v-if="serviceFilterLoading" class="px-2 py-3 text-sm text-slate-500">Chargement…</p>
-              <p v-else-if="serviceFilterError" class="px-2 py-2 text-sm text-rose-600">{{ serviceFilterError }}</p>
-              <div v-else class="max-h-56 overflow-y-auto">
-                <label
-                  v-for="opt in serviceFilterOptions"
-                  :key="opt.id"
-                  class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-sm text-slate-700 hover:bg-slate-50"
-                >
-                  <input v-model="selectedServiceFilterIds" type="checkbox" class="rounded border-slate-300" :value="opt.id" />
-                  <span>{{ opt.libelle }}</span>
-                </label>
-                <p v-if="!serviceFilterOptions.length" class="px-2 py-3 text-sm text-slate-400">Aucun service.</p>
-              </div>
-              <div class="mt-2 flex flex-col gap-2 border-t border-slate-100 pt-2">
-                <button
-                  v-if="selectedServiceFilterIds.length"
-                  type="button"
-                  class="w-full rounded-lg py-2 text-center text-xs font-medium text-[#020B51] hover:bg-slate-50"
-                  @click="clearServiceFilter"
-                >
-                  Réinitialiser le filtre
-                </button>
-                <button
-                  type="button"
-                  class="w-full rounded-lg border border-slate-200 bg-white py-2 text-center text-xs font-medium text-slate-700 shadow-sm hover:bg-slate-50"
-                  @click="closeServiceFilterDropdown"
-                >
-                  Fermer
-                </button>
-              </div>
-            </div>
-          </details>
-        </div>
-
+    <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div class="flex flex-wrap items-center gap-2">
         <button
+          v-for="f in filters"
+          :key="f.key"
           type="button"
-          class="rounded-full bg-[#020B51] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#020B51]/90"
-          @click="openCreateModal"
+          class="admin-filter-pill"
+          :class="activeTab === f.key ? 'admin-filter-pill-active' : 'admin-filter-pill-idle'"
+          @click="activeTab = f.key"
         >
-          Ajouter un prestataire
+          {{ f.label }} · {{ f.count }}
         </button>
+
+        <details ref="serviceFilterDetailsRef" class="relative">
+          <summary
+            class="admin-filter-pill admin-filter-pill-idle list-none cursor-pointer [&::-webkit-details-marker]:hidden"
+          >
+            <span class="inline-flex items-center gap-2">
+              Métier(s)
+              <span
+                v-if="selectedServiceFilterIds.length"
+                class="rounded-full bg-[#020B51] px-2 py-0.5 text-xs text-white"
+              >
+                {{ selectedServiceFilterIds.length }}
+              </span>
+            </span>
+          </summary>
+          <div
+            class="absolute left-0 z-20 mt-2 w-[min(100vw-2rem,280px)] rounded-xl border border-[#E4E6F0] bg-white p-2 shadow-lg"
+          >
+            <p v-if="serviceFilterLoading" class="px-2 py-3 text-sm text-[#8B8EA3]">Chargement…</p>
+            <p v-else-if="serviceFilterError" class="px-2 py-2 text-sm text-rose-600">{{ serviceFilterError }}</p>
+            <div v-else class="max-h-56 overflow-y-auto">
+              <label
+                v-for="opt in serviceFilterOptions"
+                :key="opt.id"
+                class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-sm text-[#020B51] hover:bg-slate-50"
+              >
+                <input v-model="selectedServiceFilterIds" type="checkbox" class="rounded border-slate-300" :value="opt.id" />
+                <span>{{ opt.libelle }}</span>
+              </label>
+              <p v-if="!serviceFilterOptions.length" class="px-2 py-3 text-sm text-[#8B8EA3]">Aucun service.</p>
+            </div>
+            <div class="mt-2 flex flex-col gap-2 border-t border-slate-100 pt-2">
+              <button
+                v-if="selectedServiceFilterIds.length"
+                type="button"
+                class="w-full rounded-lg py-2 text-center text-xs font-medium text-[#020B51] hover:bg-slate-50"
+                @click="clearServiceFilter"
+              >
+                Réinitialiser le filtre
+              </button>
+              <button
+                type="button"
+                class="w-full rounded-lg border border-[#E4E6F0] bg-white py-2 text-center text-xs font-medium text-[#5B6180] shadow-sm hover:bg-slate-50"
+                @click="closeServiceFilterDropdown"
+              >
+                Fermer
+              </button>
+            </div>
+          </div>
+        </details>
       </div>
 
-      <div class="overflow-x-auto rounded-xl border border-slate-200">
-        <table class="min-w-full bg-white text-left text-sm">
-          <thead class="bg-[#020B51] text-white">
+      <label class="relative block w-full max-w-md">
+        <input
+          v-model="localSearch"
+          type="search"
+          placeholder="Rechercher un prestataire..."
+          class="h-11 w-full rounded-full border border-[#E4E6F0] bg-white pl-11 pr-4 text-sm text-[#020B51] outline-none placeholder:text-[#8B8EA3] focus:border-[#020B51]/30"
+        >
+        <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#8B8EA3]">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path stroke-linecap="round" d="m20 20-3.5-3.5" />
+          </svg>
+        </span>
+      </label>
+    </div>
+
+    <div
+      v-if="loadError"
+      class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
+    >
+      {{ loadError }}
+    </div>
+    <section class="admin-table-card">
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
             <tr>
-              <th class="px-4 py-3 font-medium">Prestataires</th>
-              <th class="px-4 py-3 font-medium">E-mail</th>
-              <th class="px-4 py-3 font-medium">Téléphone</th>
-              <th class="px-4 py-3 font-medium">Métier</th>
-              <th class="px-4 py-3 font-medium">Statut</th>
-              <th class="px-4 py-3 font-medium"></th>
+              <th>Prestataire</th>
+              <th>Téléphone</th>
+              <th>Métier</th>
+              <th>Points</th>
+              <th>Vérification</th>
+              <th>Statut</th>
+              <th class="admin-table-action">Voir</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-200 text-slate-700">
-            <tr v-if="!pageItems.length">
-              <td colspan="6" class="px-4 py-6 text-center text-slate-400">
-                Aucun prestataire pour ce filtre.
+          <tbody>
+            <tr v-if="loading" class="admin-table-empty">
+              <td colspan="7" class="px-5 py-10 text-center text-[#8B8EA3]">Chargement…</td>
+            </tr>
+            <tr v-else-if="!pageItems.length" class="admin-table-empty">
+              <td colspan="7" class="px-5 py-10 text-center text-[#8B8EA3]">
+                Aucun prestataire pour ce filtre ou cette recherche.
               </td>
             </tr>
-            <tr v-for="p in pageItems" :key="p.id">
-              <td class="px-4 py-3">
-                <p class="font-semibold text-slate-800">{{ p.nom }}</p>
-                <p class="text-xs text-amber-500">
-                  {{ renderStars(p.noteMoyenne) }}
-                  <span class="text-slate-400">({{ p.nbAvis }})</span>
-                </p>
-              </td>
-              <td class="px-4 py-3">{{ p.email || '—' }}</td>
-              <td class="px-4 py-3">{{ p.telephone || '—' }}</td>
-              <td class="px-4 py-3">
-                <p>{{ p.metier }}</p>
-                <p class="text-xs text-slate-400">Docs: {{ p.documentsValides }}/{{ p.documentsTotal }}</p>
-              </td>
-              <td class="px-4 py-3">
-                <div class="flex flex-col items-start gap-1">
-                  <span
-                    class="inline-flex rounded-full px-3 py-1 text-xs font-semibold"
-                    :class="p.actif ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'"
+            <tr v-for="(p, index) in pageItems" :key="p.id">
+              <td>
+                <div class="flex items-center gap-3">
+                  <div
+                    class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full text-[12px] font-bold text-[#020B51]"
+                    :style="{ background: avatarColor(index) }"
                   >
-                    {{ p.statut }}
-                  </span>
-                  <span class="text-[11px] text-slate-500">{{ p.statutVerification }}</span>
+                    <img
+                      v-if="p.avatarUrl && !avatarLoadFailed.has(p.id)"
+                      :src="p.avatarUrl"
+                      alt=""
+                      class="h-full w-full object-cover"
+                      @error="markAvatarFailed(p.id)"
+                    >
+                    <span v-else>{{ initials(p.nom) }}</span>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="truncate font-semibold text-[#020B51]">{{ p.nom }}</p>
+                    <p class="truncate text-[12px] text-[#8B8EA3]">{{ p.email || '—' }}</p>
+                    <p class="text-[11px] text-amber-500">
+                      {{ renderStars(p.noteMoyenne) }}
+                      <span class="text-[#8B8EA3]">({{ p.nbAvis }})</span>
+                    </p>
+                  </div>
                 </div>
               </td>
-              <td class="px-4 py-3 text-right">
-                <div class="flex flex-col items-end gap-2">
-                  <button
-                    type="button"
-                    class="rounded-full px-3 py-1 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
-                    :class="
-                      p.actif
-                        ? 'border border-slate-400 text-slate-700 hover:bg-slate-100'
-                        : 'border border-emerald-600 text-emerald-700 hover:bg-emerald-600 hover:text-white'
-                    "
-                    :disabled="
-                      togglingPrestataireId === p.id || (!p.actif && !canActivatePrestataire(p))
-                    "
-                    :title="
-                      !p.actif && !canActivatePrestataire(p)
-                        ? 'Activation possible uniquement si le statut de vérification est « VERIFIE ».'
-                        : undefined
-                    "
-                    @click="togglePrestataireActif(p)"
-                  >
-                    {{ togglingPrestataireId === p.id ? '…' : p.actif ? 'Désactiver' : 'Activer' }}
-                  </button>
-                  <NuxtLink
-                    :to="`/admin/prestataires/${p.id}`"
-                    class="inline-flex rounded-full border border-[#020B51] px-3 py-1 text-xs font-semibold text-[#020B51] transition hover:bg-[#020B51] hover:text-white"
-                  >
-                    Voir
-                  </NuxtLink>
-                  <button
-                    type="button"
-                    class="rounded-lg p-1.5 text-rose-600 hover:bg-rose-50 disabled:opacity-45"
-                    title="Supprimer le prestataire"
-                    :disabled="deletingId === p.id"
-                    @click="confirmDelete(p)"
-                  >
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
-                  </button>
-                </div>
+              <td class="text-[#5B6180]">{{ p.telephone || '—' }}</td>
+              <td>
+                <p class="font-semibold text-[#020B51]">{{ p.metier }}</p>
+                <p class="text-xs text-[#8B8EA3]">Docs {{ p.documentsValides }}/{{ p.documentsTotal }}</p>
+              </td>
+              <td class="font-semibold text-[#020B51]">{{ formatInt(p.points ?? 0) }}</td>
+              <td>
+                <span
+                  class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold"
+                  :class="verificationClass(p.statutVerification)"
+                >
+                  <i
+                    class="h-2 w-2 rounded-full"
+                    :class="verificationDot(p.statutVerification)"
+                    aria-hidden="true"
+                  />
+                  {{ verificationLabel(p.statutVerification) }}
+                </span>
+              </td>
+              <td>
+                <span
+                  class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold"
+                  :class="p.actif ? 'bg-[#E7F7EE] text-[#127A45]' : 'bg-[#EEF0F4] text-[#5B6180]'"
+                >
+                  <i
+                    class="h-2 w-2 rounded-full"
+                    :class="p.actif ? 'bg-[#22A35A]' : 'bg-[#8B8EA3]'"
+                    aria-hidden="true"
+                  />
+                  {{ p.statut }}
+                </span>
+              </td>
+              <td class="admin-table-action">
+                <AdminViewButton :to="`/admin/prestataires/${p.id}`" title="Voir le prestataire" />
               </td>
             </tr>
           </tbody>
@@ -214,9 +206,9 @@
         class="fixed inset-0 z-50 flex items-center justify-center bg-[#140C44]/50 p-4 backdrop-blur-md"
         @click.self="closeCreateModal"
       >
-        <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
-          <h3 class="text-lg font-semibold text-slate-800">Nouveau prestataire</h3>
-          <p class="mt-1 text-xs text-slate-500">
+        <div class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[24px] bg-white p-6 shadow-xl">
+          <h3 class="text-lg font-bold text-[#020B51]">Nouveau prestataire</h3>
+          <p class="mt-1 text-sm text-[#8B8EA3]">
             Le compte sera créé en statut « Inactif » et devra être vérifié.
           </p>
 
@@ -224,54 +216,54 @@
             <input
               v-model="createForm.name"
               type="text"
-              class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-[#020B51]"
+              class="h-11 rounded-[14px] border border-[#E2E5EF] px-4 text-sm outline-none focus:border-[#020B51]"
               placeholder="Nom ou raison sociale *"
-            />
+            >
             <input
               v-model="createForm.telephone"
               type="tel"
-              class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-[#020B51]"
+              class="h-11 rounded-[14px] border border-[#E2E5EF] px-4 text-sm outline-none focus:border-[#020B51]"
               placeholder="Téléphone *"
-            />
+            >
             <input
               v-model="createForm.adresse"
               type="text"
-              class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-[#020B51]"
+              class="h-11 rounded-[14px] border border-[#E2E5EF] px-4 text-sm outline-none focus:border-[#020B51]"
               placeholder="Adresse *"
-            />
+            >
             <input
               v-model="createForm.email"
               type="email"
-              class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-[#020B51]"
+              class="h-11 rounded-[14px] border border-[#E2E5EF] px-4 text-sm outline-none focus:border-[#020B51]"
               placeholder="Email (optionnel)"
-            />
+            >
             <input
               v-model="createForm.password"
               type="text"
-              class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-[#020B51]"
+              class="h-11 rounded-[14px] border border-[#E2E5EF] px-4 text-sm outline-none focus:border-[#020B51]"
               placeholder="Mot de passe initial * (min 8 caractères)"
-            />
+            >
             <textarea
               v-model="createForm.bio"
               rows="2"
-              class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-[#020B51]"
+              class="rounded-[14px] border border-[#E2E5EF] px-4 py-3 text-sm outline-none focus:border-[#020B51]"
               placeholder="Bio (optionnel)"
             />
 
             <div>
-              <p class="mb-2 text-xs font-medium text-slate-600">Métier(s)</p>
-              <div class="grid max-h-40 grid-cols-2 gap-1 overflow-y-auto rounded-xl border border-slate-200 p-2">
+              <p class="mb-2 text-xs font-semibold text-[#5B6180]">Métier(s)</p>
+              <div class="grid max-h-40 grid-cols-2 gap-1 overflow-y-auto rounded-[14px] border border-[#E2E5EF] p-2">
                 <label
                   v-for="opt in serviceFilterOptions"
                   :key="opt.id"
-                  class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-slate-700 hover:bg-slate-50"
+                  class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-[#020B51] hover:bg-[#F7F8FC]"
                 >
                   <input
                     v-model="createForm.serviceIds"
                     type="checkbox"
                     :value="opt.id"
-                    class="rounded border-slate-300"
-                  />
+                    class="rounded border-[#E2E5EF]"
+                  >
                   <span>{{ opt.libelle }}</span>
                 </label>
               </div>
@@ -283,7 +275,7 @@
           <div class="mt-6 flex justify-end gap-2">
             <button
               type="button"
-              class="rounded-full px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100"
+              class="rounded-full px-4 py-2 text-sm font-semibold text-[#5B6180]"
               :disabled="creating"
               @click="closeCreateModal"
             >
@@ -311,11 +303,14 @@ type PrestataireItem = {
   nom: string
   email: string
   telephone: string
+  avatarUrl?: string | null
   metier: string
   serviceIds: string[]
   statut: 'Actif' | 'Inactif'
   actif: boolean
   statutVerification: string
+  points?: number
+  codeParrainage?: string
   noteMoyenne: number
   nbAvis: number
   documentsTotal: number
@@ -328,7 +323,47 @@ const stats = reactive({
   inactifs: 0,
 })
 const prestataires = ref<PrestataireItem[]>([])
-const activeTab = ref<'actifs' | 'inactifs'>('actifs')
+const loading = ref(true)
+const activeTab = ref<'tous' | 'actifs' | 'inactifs'>('tous')
+const avatarLoadFailed = reactive(new Set<string>())
+const avatarPalette = ['#E8EEFF', '#FFE8F0', '#E8FFF4', '#FFF4E0', '#F0E8FF', '#E0F7FF']
+
+function avatarColor(index: number) {
+  return avatarPalette[index % avatarPalette.length]
+}
+
+function initials(nom: string) {
+  const parts = nom.trim().split(/\s+/).filter(Boolean)
+  const a = (parts[0]?.[0] ?? '?').toUpperCase()
+  const b = (parts[1]?.[0] ?? '').toUpperCase()
+  return (a + b).slice(0, 2)
+}
+
+function markAvatarFailed(id: string) {
+  avatarLoadFailed.add(id)
+}
+
+function verificationLabel(value: string) {
+  const map: Record<string, string> = {
+    VERIFIE: 'Vérifié',
+    EN_ATTENTE: 'En attente',
+    REJETE: 'Rejeté',
+    NON_VERIFIE: 'Non vérifié',
+  }
+  return map[value] || value || '—'
+}
+
+function verificationClass(value: string) {
+  if (value === 'VERIFIE') return 'bg-[#E7F7EE] text-[#127A45]'
+  if (value === 'REJETE') return 'bg-[#FFF1F1] text-rose-600'
+  return 'bg-[#EEF0F4] text-[#5B6180]'
+}
+
+function verificationDot(value: string) {
+  if (value === 'VERIFIE') return 'bg-[#22A35A]'
+  if (value === 'REJETE') return 'bg-rose-500'
+  return 'bg-[#8B8EA3]'
+}
 
 type ServiceFilterOption = {
   id: string
@@ -342,9 +377,6 @@ const selectedServiceFilterIds = ref<string[]>([])
 const serviceFilterDetailsRef = ref<HTMLDetailsElement | null>(null)
 
 const loadError = ref('')
-const actifToggleError = ref('')
-const togglingPrestataireId = ref<string | null>(null)
-const deletingId = ref<string | null>(null)
 
 const createModalOpen = ref(false)
 const creating = ref(false)
@@ -428,6 +460,7 @@ async function submitCreate() {
 }
 
 async function loadPrestataires() {
+  loading.value = true
   try {
     loadError.value = ''
     const response = await fetchAdminApi<{
@@ -457,6 +490,8 @@ async function loadPrestataires() {
     stats.actifs = 0
     stats.inactifs = 0
     prestataires.value = []
+  } finally {
+    loading.value = false
   }
 }
 
@@ -465,15 +500,30 @@ onMounted(() => {
   loadServiceFilterOptions()
 })
 
+const localSearch = ref('')
+
+const filters = computed(() => [
+  { key: 'tous' as const, label: 'Tous', count: stats.total },
+  { key: 'actifs' as const, label: 'Actifs', count: stats.actifs },
+  { key: 'inactifs' as const, label: 'Inactifs', count: stats.inactifs },
+])
+
 const filteredPrestataires = computed(() => {
-  let list =
-    activeTab.value === 'actifs'
-      ? prestataires.value.filter((p) => p.actif)
-      : prestataires.value.filter((p) => !p.actif)
+  let list = prestataires.value
+  if (activeTab.value === 'actifs') list = list.filter((p) => p.actif)
+  else if (activeTab.value === 'inactifs') list = list.filter((p) => !p.actif)
   const ids = selectedServiceFilterIds.value
   if (ids.length > 0) {
     const set = new Set(ids)
     list = list.filter((p) => (p.serviceIds ?? []).some((sid) => set.has(sid)))
+  }
+  const q = localSearch.value.trim().toLowerCase()
+  if (q) {
+    list = list.filter((p) =>
+      [p.nom, p.email, p.telephone, p.metier]
+        .filter(Boolean)
+        .some((v) => String(v).toLowerCase().includes(q)),
+    )
   }
   return list
 })
@@ -487,7 +537,7 @@ const {
   goToPage,
 } = useAdminListQuery(filteredPrestataires)
 
-watch([activeTab, selectedServiceFilterIds], () => {
+watch([activeTab, selectedServiceFilterIds, localSearch], () => {
   page.value = 1
 })
 
@@ -536,10 +586,6 @@ function renderStars(note: number) {
   return `${'★'.repeat(rounded)}${'☆'.repeat(5 - rounded)}`
 }
 
-function canActivatePrestataire(p: PrestataireItem) {
-  return p.statutVerification === 'VERIFIE'
-}
-
 function extractApiMessage(e: unknown): string {
   if (typeof e === 'object' && e && 'data' in e) {
     const data = (e as { data?: { message?: string | string[] } }).data
@@ -548,41 +594,6 @@ function extractApiMessage(e: unknown): string {
     if (typeof m === 'string') return m
   }
   return ''
-}
-
-async function togglePrestataireActif(p: PrestataireItem) {
-  const next = !p.actif
-  if (next && !canActivatePrestataire(p)) return
-  actifToggleError.value = ''
-  togglingPrestataireId.value = p.id
-  try {
-    await fetchAdminApi(`/admin/prestataires/${p.id}/actif`, { body: { actif: next } }, 'PATCH')
-    await loadPrestataires()
-  } catch (e) {
-    console.error(e)
-    actifToggleError.value = extractApiMessage(e) || 'Impossible de modifier le statut actif.'
-  } finally {
-    togglingPrestataireId.value = null
-  }
-}
-
-async function confirmDelete(p: PrestataireItem) {
-  const ok = window.confirm(
-    `Supprimer définitivement le prestataire « ${p.nom} » et son compte ? Cette action est irréversible.`,
-  )
-  if (!ok) return
-  deletingId.value = p.id
-  try {
-    await fetchAdminApi(`/admin/prestataires/${p.id}`, {}, 'DELETE')
-    await loadPrestataires()
-  } catch (e) {
-    console.error(e)
-    window.alert(
-      'Suppression impossible. Réessayez ou vérifiez les dépendances (prestations, abonnements, etc.).',
-    )
-  } finally {
-    deletingId.value = null
-  }
 }
 
 useHead({

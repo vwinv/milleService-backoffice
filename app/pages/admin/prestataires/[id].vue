@@ -1,13 +1,10 @@
 <template>
-  <div class="space-y-4">
+  <div class="space-y-5">
     <NuxtLink
       to="/admin/prestataires"
-      class="inline-flex items-center gap-2 text-sm font-medium text-[#020B51] hover:underline"
+      class="inline-flex items-center gap-2 text-sm font-semibold text-[#020B51] hover:underline"
     >
-      <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-      </svg>
-      Retour
+      ← Retour aux prestataires
     </NuxtLink>
 
     <div
@@ -17,17 +14,23 @@
       {{ loadError }}
     </div>
 
-    <div v-if="loading" class="rounded-2xl bg-white p-10 text-center text-sm text-slate-500 shadow-sm">
+    <div v-if="loading" class="rounded-[24px] bg-white p-10 text-center text-sm text-[#8B8EA3]">
       Chargement…
     </div>
 
     <template v-else-if="p">
-      <!-- En-tête prestataire -->
-      <section class="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
-        <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-          <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
+      <!-- En-tête -->
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div class="min-w-0">
+          <span
+            class="inline-flex items-center gap-2 rounded-full border border-[#E4E6F0] bg-white px-3.5 py-[7px] text-[12px] font-semibold text-[#5B6180]"
+          >
+            <i class="h-[7px] w-[7px] rounded-full bg-[#FFC000]" aria-hidden="true" />
+            Prestataire
+          </span>
+          <div class="mt-2.5 flex items-center gap-3">
             <div
-              class="mx-auto flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-sky-100 text-sky-500 sm:mx-0"
+              class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#E8EEFF] text-sm font-bold text-[#020B51]"
             >
               <img
                 v-if="p.avatarUrl && !headerAvatarFailed"
@@ -35,366 +38,374 @@
                 alt=""
                 class="h-full w-full object-cover"
                 @error="headerAvatarFailed = true"
-              />
-              <svg v-else class="h-12 w-12" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
-              </svg>
+              >
+              <span v-else>{{ initials }}</span>
             </div>
-            <div class="min-w-0 text-center sm:text-left">
-              <h1 class="text-2xl font-bold text-[#020B51] sm:text-3xl">{{ p.nom }}</h1>
-              <p class="mt-1 text-amber-500">
+            <div class="min-w-0">
+              <h1 class="text-[28px] font-bold leading-tight text-[#020B51] sm:text-[34px]">
+                {{ p.nom }}
+              </h1>
+              <p class="mt-0.5 text-sm text-[#FFC000]">
                 {{ renderStars(p.noteMoyenne) }}
-                <span class="text-slate-400">({{ p.nbAvis }})</span>
+                <span class="text-[#8B8EA3]">({{ p.nbAvis }})</span>
               </p>
-              <div class="mt-4 grid gap-3 text-sm text-slate-700 sm:grid-cols-2">
-                <p class="flex items-center justify-center gap-2 sm:justify-start">
-                  <span class="text-slate-400">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                    </svg>
-                  </span>
-                  {{ p.telephone?.trim() || '—' }}
-                </p>
-                <p class="flex items-center justify-center gap-2 sm:justify-start">
-                  <span class="text-slate-400">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                    </svg>
-                  </span>
-                  <span class="truncate">{{ p.email }}</span>
-                </p>
-                <p class="flex items-start justify-center gap-2 sm:col-span-2 sm:justify-start">
-                  <span class="mt-0.5 shrink-0 text-slate-400">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                  </span>
-                  <span class="min-w-0 whitespace-pre-wrap break-words text-left text-slate-700">
-                    <span class="font-semibold text-slate-800">Adresse :</span>
-                    {{ formatAdresse(p.adresse) }}
-                  </span>
-                </p>
-                <p class="flex items-center justify-center gap-2 sm:justify-start sm:col-span-2">
-                  <span class="text-slate-400">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                  </span>
-                  <span><span class="font-semibold text-slate-800">Métier :</span> {{ p.metier }}</span>
-                </p>
-                <p class="flex items-center justify-center gap-2 sm:justify-start sm:col-span-2">
-                  <span class="text-slate-400">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
-                  </span>
-                  <span><span class="font-semibold text-slate-800">Date d'adhésion :</span> {{ formatDate(p.dateAdhesion) }}</span>
-                </p>
-              </div>
-            </div>
-          </div>
-          <div class="flex flex-col items-center gap-4 sm:flex-row lg:flex-col lg:items-end">
-            <div class="flex items-center gap-3">
-              <span class="text-sm font-semibold text-slate-700">{{ p.actif ? 'Actif' : 'Inactif' }}</span>
-              <button
-                type="button"
-                role="switch"
-                :aria-checked="p.actif"
-                :disabled="prestataireToggleLoading"
-                class="relative h-8 w-14 shrink-0 rounded-full transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#020B51] disabled:opacity-50"
-                :class="p.actif ? 'bg-emerald-500' : 'bg-slate-300'"
-                @click="togglePrestataireActif"
-              >
-                <span
-                  class="absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all"
-                  :class="p.actif ? 'left-7' : 'left-1'"
-                ></span>
-              </button>
-            </div>
-            <div class="flex flex-wrap items-center justify-center gap-3 lg:justify-end">
-              <AdminActionButton
-                variant="ghost"
-                class="border border-rose-200 px-4 py-2 text-xs text-rose-600 hover:bg-rose-50"
-                :loading="deletingPrestataire"
-                @click="confirmDeletePrestataire"
-              >
-                {{ deletingPrestataire ? 'Suppression…' : 'Supprimer' }}
-              </AdminActionButton>
-              <a
-                v-if="phoneDigits(p.telephone)"
-                :href="telHref(p.telephone!)"
-                class="flex h-11 w-11 items-center justify-center rounded-full bg-amber-400 text-white shadow-md hover:bg-amber-500"
-                title="Appeler"
-              >
-                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                </svg>
-              </a>
-              <a
-                v-if="phoneDigits(p.telephone)"
-                :href="smsHref(p.telephone!)"
-                class="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-500 text-white shadow-md hover:bg-emerald-600"
-                title="SMS"
-              >
-                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                </svg>
-              </a>
-              <button
-                type="button"
-                class="inline-flex items-center gap-2 rounded-full bg-rose-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-rose-700 disabled:opacity-50"
-                :disabled="abonnementPaymentSaving"
-                @click="openAbonnementModal"
-              >
-                {{ abonnementActionLabel }}
-              </button>
             </div>
           </div>
         </div>
-        <p v-if="actifToggleError" class="mt-4 text-sm text-amber-800">{{ actifToggleError }}</p>
-      </section>
 
-      <section class="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
-        <h2 class="mb-4 text-lg font-semibold text-slate-800">Abonnement</h2>
-        <div v-if="p.abonnementCourant" class="grid gap-3 text-sm text-slate-700 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <p class="text-xs font-semibold uppercase text-slate-500">Offre</p>
-            <p class="mt-1 font-medium text-slate-800">{{ p.abonnementCourant.offreLibelle }}</p>
-            <p class="text-xs text-slate-500">
-              {{ formatMoney(p.abonnementCourant.offrePrix) }} · {{ p.abonnementCourant.dureeMois }} mois
-            </p>
-          </div>
-          <div>
-            <p class="text-xs font-semibold uppercase text-slate-500">Début</p>
-            <p class="mt-1">{{ formatDate(p.abonnementCourant.dateDebut) }}</p>
-          </div>
-          <div>
-            <p class="text-xs font-semibold uppercase text-slate-500">Fin prévue</p>
-            <p class="mt-1">{{ formatDate(p.abonnementCourant.dateFin) }}</p>
-          </div>
-          <div>
-            <p class="text-xs font-semibold uppercase text-slate-500">Statut</p>
-            <span
-              class="mt-1 inline-flex rounded-full px-3 py-1 text-xs font-semibold"
-              :class="abonnementStatutBadgeClass(p.abonnementCourant.statutAffichage)"
-            >
-              {{ abonnementStatutLabel(p.abonnementCourant.statutAffichage) }}
-            </span>
-          </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span
+            class="inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold"
+            :class="p.actif ? 'bg-[#E7F7EE] text-[#127A45]' : 'bg-[#EEF0F4] text-[#5B6180]'"
+          >
+            <i
+              class="h-2 w-2 rounded-full"
+              :class="p.actif ? 'bg-[#22A35A]' : 'bg-[#8B8EA3]'"
+              aria-hidden="true"
+            />
+            {{ p.actif ? 'Actif' : 'Inactif' }}
+          </span>
+          <button
+            type="button"
+            class="rounded-full border border-[#020B51] bg-white px-4 py-2.5 text-sm font-semibold text-[#020B51] disabled:opacity-40"
+            :disabled="(p.points ?? 0) < 1 || giftSaving"
+            @click="openGiftModal"
+          >
+            Distribuer un cadeau
+          </button>
+          <button
+            v-if="p.actif"
+            type="button"
+            class="rounded-full bg-[#5B6B8C] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+            :disabled="prestataireToggleLoading"
+            @click="togglePrestataireActif"
+          >
+            Désactiver
+          </button>
+          <button
+            v-else
+            type="button"
+            class="rounded-full bg-[#020B51] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+            :disabled="prestataireToggleLoading"
+            @click="togglePrestataireActif"
+          >
+            Activer
+          </button>
+          <button
+            type="button"
+            class="rounded-full border border-rose-200 bg-white px-4 py-2.5 text-sm font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-50"
+            :disabled="deletingPrestataire"
+            @click="confirmDeletePrestataire"
+          >
+            {{ deletingPrestataire ? 'Suppression…' : 'Supprimer' }}
+          </button>
         </div>
-        <p v-else class="text-sm text-slate-500">Aucun abonnement enregistré pour ce prestataire.</p>
-      </section>
+      </div>
 
-      <!-- Wallet + Documents (pas de code promo / bon d'achat) -->
-      <div class="grid gap-4 lg:grid-cols-2">
-        <article
-          class="flex flex-col rounded-2xl bg-white p-5 shadow-sm sm:p-6"
-          :class="walletManageOpen ? 'lg:col-span-2' : ''"
+      <p v-if="actifToggleError" class="text-sm text-amber-800">{{ actifToggleError }}</p>
+
+      <div class="admin-segment">
+        <button
+          v-for="tab in tabs"
+          :key="tab.key"
+          type="button"
+          class="admin-segment-item"
+          :class="activeTab === tab.key ? 'admin-segment-item-active' : 'admin-segment-item-idle'"
+          @click="activeTab = tab.key"
         >
-          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-lg font-semibold text-slate-800">Wallet</h2>
-            <div class="flex items-center gap-1">
-              <button
-                type="button"
-                class="rounded-full px-3 py-1.5 text-xs font-semibold text-[#020B51] hover:bg-slate-100"
-                @click="toggleWalletManage"
-              >
-                {{ walletManageOpen ? 'Masquer' : 'Gérer' }}
-              </button>
-              <button
-                type="button"
-                class="rounded-full p-2 text-slate-500 hover:bg-slate-100"
-                :title="walletBalanceVisible ? 'Masquer le solde' : 'Afficher le solde'"
-                @click="walletBalanceVisible = !walletBalanceVisible"
-              >
-                <svg
-                  v-if="walletBalanceVisible"
-                  class="h-5 w-5"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  viewBox="0 0 24 24"
-                >
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                </svg>
-                <svg v-else class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.289m-2.06 2.06l5.303 5.304M12 12h.01M18 12h.01M21 12c-1.274 4.057-5.064 7-9.542 7-1.259 0-2.47-.23-3.59-.646m-4.888-1.438A9.953 9.953 0 013 12c0-1.37.276-2.68.775-3.87" />
-                </svg>
-              </button>
+          <span>{{ tab.label }}</span>
+          <template v-if="tab.count != null">
+            <span aria-hidden="true">·</span>
+            <span>{{ tab.count }}</span>
+          </template>
+        </button>
+      </div>
+
+      <!-- Fiche -->
+      <div v-if="activeTab === 'fiche'" class="grid gap-4 xl:grid-cols-[1.1fr_1.1fr_0.9fr]">
+        <section class="admin-table-card p-5 sm:p-6">
+          <h2 class="text-lg font-bold text-[#020B51]">Informations</h2>
+          <dl class="mt-4 divide-y divide-[#EEF0F6] text-sm">
+            <div v-for="row in infoRows" :key="row.label" class="flex justify-between gap-4 py-3">
+              <dt class="text-[#8B8EA3]">{{ row.label }}</dt>
+              <dd class="max-w-[60%] whitespace-pre-wrap break-words text-right font-semibold text-[#020B51]">{{ row.value }}</dd>
             </div>
+          </dl>
+        </section>
+
+        <section class="admin-table-card p-5 sm:p-6">
+          <h2 class="text-lg font-bold text-[#020B51]">Contact</h2>
+          <dl class="mt-4 divide-y divide-[#EEF0F6] text-sm">
+            <div v-for="row in contactRows" :key="row.label" class="flex justify-between gap-4 py-3">
+              <dt class="text-[#8B8EA3]">{{ row.label }}</dt>
+              <dd class="max-w-[60%] break-all text-right font-semibold text-[#020B51]">{{ row.value }}</dd>
+            </div>
+          </dl>
+          <div class="mt-5 flex flex-wrap gap-2">
+            <a
+              v-if="phoneDigits(p.telephone)"
+              :href="telHref(p.telephone!)"
+              class="inline-flex items-center gap-2 rounded-full bg-amber-400 px-4 py-2.5 text-sm font-semibold text-white"
+            >
+              Appeler
+            </a>
+            <a
+              v-if="phoneDigits(p.telephone)"
+              :href="whatsappHref(p.telephone!)"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-2.5 text-sm font-semibold text-white"
+            >
+              WhatsApp
+            </a>
+            <a
+              v-if="phoneDigits(p.telephone)"
+              :href="smsHref(p.telephone!)"
+              class="inline-flex items-center gap-2 rounded-full border border-[#020B51] bg-white px-4 py-2.5 text-sm font-semibold text-[#020B51]"
+            >
+              SMS
+            </a>
           </div>
-          <div class="flex min-h-[120px] flex-1 flex-col items-center justify-center rounded-xl bg-[#020B51] px-4 py-8 text-center text-white">
+        </section>
+
+        <div class="space-y-4">
+          <section class="rounded-[24px] bg-[#020B51] p-5 text-white sm:p-6">
+            <p class="text-sm font-semibold text-[#C9CFF0]">Activité</p>
+            <div class="mt-4">
+              <p class="text-xl font-bold">{{ formatInt(p.points ?? 0) }} points</p>
+              <p class="mt-1 text-sm text-[#C9CFF0]">
+                Code parrainage · {{ p.codeParrainage || '—' }}
+              </p>
+            </div>
+            <div class="mt-5 flex items-center justify-between text-sm">
+              <span class="text-[#C9CFF0]">Note moyenne</span>
+              <span class="font-bold">{{ (p.noteMoyenne ?? 0).toFixed(1) }} / 5 ({{ p.nbAvis }})</span>
+            </div>
+          </section>
+
+          <section v-if="p.services?.length" class="admin-table-card p-5 sm:p-6">
+            <h2 class="text-lg font-bold text-[#020B51]">Services</h2>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <span
+                v-for="s in p.services"
+                :key="s.id"
+                class="inline-flex rounded-full bg-[#F3F5FC] px-3 py-1 text-xs font-semibold text-[#020B51]"
+              >
+                {{ s.libelle }}
+              </span>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Abonnement -->
+      <section v-else-if="activeTab === 'abonnement'" class="admin-table-card p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-lg font-bold text-[#020B51]">Abonnement</h2>
+          <button
+            type="button"
+            class="rounded-full bg-[#020B51] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+            :disabled="abonnementPaymentSaving"
+            @click="openAbonnementModal"
+          >
+            {{ abonnementActionLabel }}
+          </button>
+        </div>
+        <dl v-if="p.abonnementCourant" class="mt-4 divide-y divide-[#EEF0F6] text-sm">
+          <div class="flex justify-between gap-4 py-3">
+            <dt class="text-[#8B8EA3]">Offre</dt>
+            <dd class="text-right font-semibold text-[#020B51]">{{ p.abonnementCourant.offreLibelle }}</dd>
+          </div>
+          <div class="flex justify-between gap-4 py-3">
+            <dt class="text-[#8B8EA3]">Tarif</dt>
+            <dd class="text-right font-semibold text-[#020B51]">
+              {{ formatMoney(p.abonnementCourant.offrePrix) }} · {{ p.abonnementCourant.dureeMois }} mois
+            </dd>
+          </div>
+          <div class="flex justify-between gap-4 py-3">
+            <dt class="text-[#8B8EA3]">Début</dt>
+            <dd class="text-right font-semibold text-[#020B51]">{{ formatDate(p.abonnementCourant.dateDebut) }}</dd>
+          </div>
+          <div class="flex justify-between gap-4 py-3">
+            <dt class="text-[#8B8EA3]">Fin prévue</dt>
+            <dd class="text-right font-semibold text-[#020B51]">{{ formatDate(p.abonnementCourant.dateFin) }}</dd>
+          </div>
+          <div class="flex items-center justify-between gap-4 py-3">
+            <dt class="text-[#8B8EA3]">Statut</dt>
+            <dd>
+              <span
+                class="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold"
+                :class="abonnementStatutBadgeClass(p.abonnementCourant.statutAffichage)"
+              >
+                <i
+                  class="h-2 w-2 rounded-full"
+                  :class="abonnementStatutDotClass(p.abonnementCourant.statutAffichage)"
+                  aria-hidden="true"
+                />
+                {{ abonnementStatutLabel(p.abonnementCourant.statutAffichage) }}
+              </span>
+            </dd>
+          </div>
+        </dl>
+        <p v-else class="mt-4 text-sm text-[#8B8EA3]">Aucun abonnement enregistré pour ce prestataire.</p>
+      </section>
+
+      <!-- Wallet -->
+      <div v-else-if="activeTab === 'wallet'" class="space-y-4">
+        <section class="admin-table-card p-5 sm:p-6">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-bold text-[#020B51]">Wallet</h2>
+            <button
+              type="button"
+              class="rounded-full p-2 text-[#8B8EA3] hover:bg-[#F3F5FC]"
+              :title="walletBalanceVisible ? 'Masquer le solde' : 'Afficher le solde'"
+              @click="walletBalanceVisible = !walletBalanceVisible"
+            >
+              <svg
+                v-if="walletBalanceVisible"
+                class="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                viewBox="0 0 24 24"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <svg v-else class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.289m-2.06 2.06l5.303 5.304M12 12h.01M18 12h.01M21 12c-1.274 4.057-5.064 7-9.542 7-1.259 0-2.47-.23-3.59-.646m-4.888-1.438A9.953 9.953 0 013 12c0-1.37.276-2.68.775-3.87" />
+              </svg>
+            </button>
+          </div>
+          <div class="flex min-h-[120px] flex-col items-center justify-center rounded-[20px] bg-[#020B51] px-4 py-8 text-center text-white">
             <p class="text-2xl font-bold tracking-tight sm:text-3xl">
               <template v-if="walletBalanceVisible">{{ formatMoney(p.walletBalance) }}</template>
               <template v-else>••••••</template>
             </p>
-            <p class="mt-1 text-xs text-white/70">Solde prestataire</p>
+            <p class="mt-1 text-xs text-[#C9CFF0]">Solde prestataire</p>
             <p
-              class="mt-2 inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold"
+              class="mt-3 inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold"
               :class="
                 p.walletStatutPrestataire === 'BLOQUE'
-                  ? 'bg-amber-400/90 text-amber-950'
-                  : 'bg-emerald-400/90 text-emerald-950'
+                  ? 'bg-[#FFF4D6] text-[#8A5A00]'
+                  : 'bg-[#E7F7EE] text-[#127A45]'
               "
             >
+              <i
+                class="h-2 w-2 rounded-full"
+                :class="p.walletStatutPrestataire === 'BLOQUE' ? 'bg-[#FFC000]' : 'bg-[#22A35A]'"
+                aria-hidden="true"
+              />
               Wallet : {{ walletStatutLabel(p.walletStatutPrestataire) }}
             </p>
-            <p v-if="p.walletBalancePlafond != null" class="mt-1 max-w-[280px] text-xs text-white/80">
+            <p v-if="p.walletBalancePlafond != null" class="mt-2 max-w-[320px] text-xs text-[#C9CFF0]">
               Solde maximal : {{ formatMoney(p.walletBalancePlafond) }} (le solde ne peut pas le dépasser)
             </p>
           </div>
           <div class="mt-4 flex flex-wrap items-center gap-2">
             <button
               type="button"
-              class="rounded-full bg-[#020B51] px-4 py-2 text-xs font-semibold text-white hover:bg-[#020B51]/90"
+              class="rounded-full bg-[#020B51] px-4 py-2.5 text-sm font-semibold text-white"
               @click="openPlafondModal"
             >
               Plafonner
             </button>
             <button
               type="button"
-              class="rounded-full bg-amber-500 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-600 disabled:opacity-50"
+              class="rounded-full bg-amber-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-600 disabled:opacity-50"
               :disabled="walletStatutSaving"
               @click="toggleWalletGel"
             >
               {{ p.walletStatutPrestataire === 'BLOQUE' ? 'Dégeler' : 'Geler' }}
             </button>
           </div>
+        </section>
 
+        <section class="admin-table-card p-5 sm:p-6">
+          <h2 class="text-lg font-bold text-[#020B51]">Transactions (paiements particuliers)</h2>
+          <div v-if="walletTxLoading" class="py-8 text-center text-sm text-[#8B8EA3]">
+            Chargement…
+          </div>
           <div
-            v-show="walletManageOpen"
-            class="mt-5 border-t border-slate-200 pt-5"
+            v-else-if="walletTxError"
+            class="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
           >
-            <h3 class="mb-3 text-sm font-semibold text-slate-800">Transactions (paiements particuliers)</h3>
-            <div
-              v-if="walletTxLoading"
-              class="py-8 text-center text-sm text-slate-500"
-            >
-              Chargement…
-            </div>
-            <div
-              v-else-if="walletTxError"
-              class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
-            >
-              {{ walletTxError }}
-            </div>
-            <div
-              v-else-if="!walletTxRows.length"
-              class="py-6 text-center text-sm text-slate-500"
-            >
-              Aucune transaction pour ce prestataire.
-            </div>
-            <div
-              v-else
-              class="max-h-[min(420px,55vh)] overflow-auto rounded-lg border border-slate-200"
-            >
-              <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
-                <thead class="sticky top-0 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
-                  <tr>
-                    <th class="whitespace-nowrap px-3 py-2">Date</th>
-                    <th class="whitespace-nowrap px-3 py-2">Client</th>
-                    <th class="min-w-[8rem] px-3 py-2">Prestation</th>
-                    <th class="whitespace-nowrap px-3 py-2 text-right">Montant</th>
-                    <th class="whitespace-nowrap px-3 py-2">Statut</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100 bg-white">
-                  <tr v-for="row in walletTxRows" :key="row.id" class="text-slate-700">
-                    <td class="whitespace-nowrap px-3 py-2 text-slate-600">{{ formatDateTime(row.date) }}</td>
-                    <td class="max-w-[10rem] truncate px-3 py-2" :title="row.clientNom">{{ row.clientNom }}</td>
-                    <td class="max-w-[14rem] truncate px-3 py-2" :title="row.serviceLibelle">{{ row.serviceLibelle }}</td>
-                    <td class="whitespace-nowrap px-3 py-2 text-right font-medium tabular-nums">{{ formatMoney(row.montant) }}</td>
-                    <td class="whitespace-nowrap px-3 py-2">
-                      <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">{{ row.statut }}</span>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <p v-if="walletTxTotal > walletTxRows.length" class="mt-2 text-xs text-slate-500">
-              Affichage de {{ walletTxRows.length }} sur {{ walletTxTotal }} écriture(s).
-            </p>
+            {{ walletTxError }}
           </div>
-        </article>
-
-        <article class="flex flex-col rounded-2xl bg-white p-5 shadow-sm sm:p-6">
-          <h2 class="mb-4 text-lg font-semibold text-slate-800">Documents</h2>
-          <div
-            class="flex min-h-[120px] flex-1 flex-col items-center justify-center rounded-xl bg-[#020B51]/95 px-4 py-8 text-white"
-          >
-            <svg class="h-16 w-16 text-white/90" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-            <p class="mt-2 text-sm text-white/80">{{ p.documents.length }} fichier(s)</p>
+          <div v-else-if="!walletTxRows.length" class="py-6 text-center text-sm text-[#8B8EA3]">
+            Aucune transaction pour ce prestataire.
           </div>
-          <div class="mt-4 flex flex-wrap gap-2">
-            <button
-              type="button"
-              class="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#020B51] px-4 py-2 text-xs font-semibold text-white hover:bg-[#020B51]/90 sm:flex-initial"
-              @click="documentsPanelOpen = !documentsPanelOpen"
-            >
-              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-              </svg>
-              Voir
-            </button>
-            <button
-              type="button"
-              class="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-rose-200 bg-white px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 sm:flex-initial"
-              @click="showDocumentsForDelete"
-            >
-              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-              Supprimer
-            </button>
+          <div v-else class="admin-table-wrap mt-4 max-h-[min(480px,60vh)] overflow-auto">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Client</th>
+                  <th>Prestation</th>
+                  <th class="text-right">Montant</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in walletTxRows" :key="row.id">
+                  <td class="whitespace-nowrap text-[#5B6180]">{{ formatDateTime(row.date) }}</td>
+                  <td class="max-w-[10rem] truncate font-semibold text-[#020B51]" :title="row.clientNom">{{ row.clientNom }}</td>
+                  <td class="max-w-[14rem] truncate text-[#5B6180]" :title="row.serviceLibelle">{{ row.serviceLibelle }}</td>
+                  <td class="whitespace-nowrap text-right font-semibold tabular-nums text-[#020B51]">{{ formatMoney(row.montant) }}</td>
+                  <td>
+                    <span class="inline-flex items-center gap-2 rounded-full bg-[#E7F7EE] px-3 py-1 text-xs font-semibold text-[#127A45]">
+                      <i class="h-2 w-2 rounded-full bg-[#22A35A]" aria-hidden="true" />
+                      {{ row.statut }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-          <p v-if="documentsPanelOpen && deleteHint" class="mt-2 text-xs text-slate-500">
-            Sélectionnez un document ci-dessous puis supprimez-le avec l’icône corbeille.
+          <p v-if="walletTxTotal > walletTxRows.length" class="mt-2 text-xs text-[#8B8EA3]">
+            Affichage de {{ walletTxRows.length }} sur {{ walletTxTotal }} écriture(s).
           </p>
-        </article>
+        </section>
       </div>
 
-      <!-- Liste documents (validation admin) -->
-      <section
-        v-show="documentsPanelOpen"
-        class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
-      >
-        <h3 class="mb-2 text-base font-semibold text-slate-800">Gestion des documents</h3>
-        <p class="mb-4 text-sm text-slate-500">
+      <!-- Documents -->
+      <section v-else class="admin-table-card p-5 sm:p-6">
+        <h2 class="text-lg font-bold text-[#020B51]">Documents</h2>
+        <p class="mt-1 text-sm text-[#8B8EA3]">
           Pour valider le profil, seuls le CNI / Passeport (recto) et le CNI / Passeport (verso) sont obligatoires.
           Le certificat de résidence et le diplôme sont optionnels.
         </p>
-        <div v-if="!p.documents.length" class="text-sm text-slate-500">Aucun document enregistré.</div>
-        <div v-else class="space-y-2">
+        <div v-if="!p.documents.length" class="mt-4 text-sm text-[#8B8EA3]">Aucun document enregistré.</div>
+        <div v-else class="mt-4 space-y-2">
           <article
             v-for="doc in p.documents"
             :key="doc.id"
-            class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 px-3 py-3"
+            class="flex flex-wrap items-center justify-between gap-3 rounded-[16px] bg-[#F7F8FC] px-4 py-3"
           >
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2">
-                <p class="truncate text-sm font-semibold text-slate-800">{{ doc.typeLibelle }}</p>
+                <p class="truncate text-sm font-semibold text-[#020B51]">{{ doc.typeLibelle }}</p>
                 <span
                   class="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
-                  :class="doc.obligatoire ? 'bg-[#020B51]/10 text-[#020B51]' : 'bg-slate-100 text-slate-500'"
+                  :class="doc.obligatoire ? 'bg-[#020B51]/10 text-[#020B51]' : 'bg-[#EEF0F4] text-[#5B6180]'"
                 >
                   {{ doc.obligatoire ? 'Obligatoire' : 'Optionnel' }}
                 </span>
               </div>
-              <p class="truncate text-xs text-slate-500">{{ doc.nomFichier || doc.fichierUrl }}</p>
+              <p class="truncate text-xs text-[#8B8EA3]">{{ doc.nomFichier || doc.fichierUrl }}</p>
               <button
                 type="button"
-                class="mt-1 text-left text-xs font-medium text-[#020B51] underline-offset-2 hover:underline"
+                class="mt-1 text-left text-xs font-semibold text-[#020B51] underline-offset-2 hover:underline"
                 @click="openDocumentPreview(doc)"
               >
                 Voir le document
               </button>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <span class="rounded-full px-2.5 py-1 text-xs font-semibold" :class="statusChipClass(doc.statut)">
+              <span
+                class="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold"
+                :class="statusChipClass(doc.statut)"
+              >
+                <i class="h-2 w-2 rounded-full" :class="statusDotClass(doc.statut)" aria-hidden="true" />
                 {{ doc.statut }}
               </span>
               <AdminActionButton
@@ -675,6 +686,58 @@
         </div>
       </div>
     </Teleport>
+
+    <div
+      v-if="giftModalOpen && p"
+      class="fixed inset-0 z-[90] flex items-center justify-center bg-black/40 p-4"
+      @click.self="giftModalOpen = false"
+    >
+      <form class="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl" @submit.prevent="submitGift">
+        <h3 class="text-lg font-semibold text-slate-800">
+          Cadeau pour {{ p.nom }}
+        </h3>
+        <p class="mt-1 text-sm text-slate-500">{{ p.points ?? 0 }} points disponibles</p>
+        <label class="mt-4 block text-sm font-medium text-slate-700">
+          Cadeau
+          <input
+            v-model="giftLabel"
+            type="text"
+            required
+            minlength="2"
+            class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2"
+            placeholder="Bon d'achat, lot..."
+          />
+        </label>
+        <label class="mt-3 block text-sm font-medium text-slate-700">
+          Points à retirer
+          <input
+            v-model.number="giftPoints"
+            type="number"
+            min="1"
+            :max="p.points ?? 1"
+            required
+            class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2"
+          />
+        </label>
+        <p v-if="giftError" class="mt-3 text-sm text-rose-600">{{ giftError }}</p>
+        <div class="mt-5 flex justify-end gap-2">
+          <button
+            type="button"
+            class="rounded-full px-4 py-2 text-sm font-semibold text-slate-600"
+            @click="giftModalOpen = false"
+          >
+            Annuler
+          </button>
+          <button
+            type="submit"
+            class="rounded-full bg-[#020B51] px-4 py-2 text-sm font-semibold text-white disabled:opacity-40"
+            :disabled="giftSaving"
+          >
+            Enregistrer
+          </button>
+        </div>
+      </form>
+    </div>
   </div>
 </template>
 
@@ -705,6 +768,8 @@ type PrestataireDetails = {
   actif: boolean
   statutVerification: string
   dateAdhesion: string
+  points?: number
+  codeParrainage?: string
   metier: string
   noteMoyenne: number
   nbAvis: number
@@ -766,8 +831,75 @@ const plafondModalError = ref('')
 const documentsPanelOpen = ref(false)
 const deleteHint = ref(false)
 
+type TabKey = 'fiche' | 'abonnement' | 'wallet' | 'documents'
+const activeTab = ref<TabKey>('fiche')
+
+const tabs = computed(() => [
+  { key: 'fiche' as const, label: 'Fiche', count: null as number | null },
+  { key: 'abonnement' as const, label: 'Abonnement', count: null as number | null },
+  { key: 'wallet' as const, label: 'Wallet', count: null as number | null },
+  { key: 'documents' as const, label: 'Documents', count: p.value?.documents?.length ?? 0 },
+])
+
+const initials = computed(() => {
+  const parts = (p.value?.nom ?? '').trim().split(/\s+/).filter(Boolean)
+  if (!parts.length) return '?'
+  return `${parts[0]![0] ?? ''}${parts.length > 1 ? parts[parts.length - 1]![0] ?? '' : ''}`.toUpperCase()
+})
+
+const infoRows = computed(() => {
+  if (!p.value) return []
+  return [
+    { label: 'Nom', value: p.value.nom || '—' },
+    { label: 'Métier', value: p.value.metier || '—' },
+    { label: 'Adresse', value: formatAdresse(p.value.adresse) },
+    { label: 'Date d\'adhésion', value: formatDate(p.value.dateAdhesion) },
+    { label: 'Vérification', value: p.value.statutVerification || '—' },
+  ]
+})
+
+const contactRows = computed(() => {
+  if (!p.value) return []
+  return [
+    { label: 'E-mail', value: p.value.email || '—' },
+    { label: 'Téléphone', value: p.value.telephone?.trim() || '—' },
+  ]
+})
+
 const actifToggleError = ref('')
 const prestataireToggleLoading = ref(false)
+
+const giftModalOpen = ref(false)
+const giftLabel = ref('')
+const giftPoints = ref(1)
+const giftError = ref('')
+const giftSaving = ref(false)
+
+function openGiftModal() {
+  giftLabel.value = ''
+  giftPoints.value = 1
+  giftError.value = ''
+  giftModalOpen.value = true
+}
+
+async function submitGift() {
+  if (!p.value || giftSaving.value) return
+  giftSaving.value = true
+  giftError.value = ''
+  try {
+    await fetchAdminApi(
+      `/admin/prestataires/${p.value.id}/cadeaux`,
+      { body: { libelle: giftLabel.value.trim(), points: giftPoints.value } },
+      'POST',
+    )
+    giftModalOpen.value = false
+    await loadDetail()
+  } catch (error) {
+    giftError.value = extractApiMessage(error) || 'Le cadeau n’a pas pu être enregistré.'
+  } finally {
+    giftSaving.value = false
+  }
+}
 
 const validatingDocumentId = ref<string | null>(null)
 const deletingDocumentId = ref<string | null>(null)
@@ -838,6 +970,8 @@ async function loadDetail() {
       walletBalance: Number(raw.walletBalance ?? 0),
       walletStatutPrestataire: statut,
       walletBalancePlafond,
+      points: Number(raw.points ?? 0),
+      codeParrainage: raw.codeParrainage ?? '',
       noteMoyenne: Number(raw.noteMoyenne ?? 0),
       nbAvis: Number(raw.nbAvis ?? 0),
       metier: raw.metier ?? '—',
@@ -901,6 +1035,10 @@ function toggleWalletManage() {
   walletManageOpen.value = !walletManageOpen.value
 }
 
+watch(activeTab, (tab) => {
+  walletManageOpen.value = tab === 'wallet'
+})
+
 watch(walletManageOpen, (open) => {
   if (open && p.value) {
     loadWalletTransactions()
@@ -963,9 +1101,15 @@ function abonnementStatutLabel(s: AbonnementCourant['statutAffichage']) {
 }
 
 function abonnementStatutBadgeClass(s: AbonnementCourant['statutAffichage']) {
-  if (s === 'ACTIF') return 'bg-emerald-100 text-emerald-700'
-  if (s === 'ANNULE') return 'bg-slate-100 text-slate-600'
-  return 'bg-amber-100 text-amber-800'
+  if (s === 'ACTIF') return 'bg-[#E7F7EE] text-[#127A45]'
+  if (s === 'ANNULE') return 'bg-[#EEF0F4] text-[#5B6180]'
+  return 'bg-[#FFF4D6] text-[#8A5A00]'
+}
+
+function abonnementStatutDotClass(s: AbonnementCourant['statutAffichage']) {
+  if (s === 'ACTIF') return 'bg-[#22A35A]'
+  if (s === 'ANNULE') return 'bg-[#8B8EA3]'
+  return 'bg-[#FFC000]'
 }
 
 async function openAbonnementModal() {
@@ -1114,9 +1258,17 @@ function telHref(phone: string) {
   const d = phoneDigits(phone)
   return d ? `tel:${d}` : '#'
 }
+function whatsappHref(phone: string) {
+  const d = phoneDigits(phone)
+  return d ? `https://wa.me/${d}` : '#'
+}
 function smsHref(phone: string) {
   const d = phoneDigits(phone)
   return d ? `sms:${d}` : '#'
+}
+
+function formatInt(value: number) {
+  return new Intl.NumberFormat('fr-FR').format(value || 0)
 }
 
 function formatDate(value: string) {
@@ -1250,9 +1402,15 @@ function showDocumentsForDelete() {
 }
 
 function statusChipClass(statut: PrestataireDocument['statut']) {
-  if (statut === 'VALIDE') return 'bg-emerald-100 text-emerald-700'
+  if (statut === 'VALIDE') return 'bg-[#E7F7EE] text-[#127A45]'
   if (statut === 'REFUSE') return 'bg-rose-100 text-rose-700'
-  return 'bg-amber-100 text-amber-700'
+  return 'bg-[#FFF4D6] text-[#8A5A00]'
+}
+
+function statusDotClass(statut: PrestataireDocument['statut']) {
+  if (statut === 'VALIDE') return 'bg-[#22A35A]'
+  if (statut === 'REFUSE') return 'bg-rose-500'
+  return 'bg-[#FFC000]'
 }
 
 function extractApiMessage(e: unknown): string {

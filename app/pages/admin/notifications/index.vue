@@ -1,128 +1,142 @@
 <template>
-  <div class="space-y-4">
-    <section class="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
-      <div
-        class="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between"
-      >
-        <h2 class="text-xl font-semibold text-slate-800 sm:text-2xl">
+  <div class="space-y-5">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h1 class="text-[28px] font-bold leading-tight text-[#020B51] sm:text-[32px]">
           Notifications
-        </h2>
-
-        <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
-          <label class="flex items-center gap-2 text-sm text-slate-600">
-            <span>Audience</span>
-            <select
-              v-model="audience"
-              class="rounded-full border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800 outline-none focus:border-[#020B51]/30"
-            >
-              <option value="TOUT">Tout</option>
-              <option value="PARTICULIER">Particuliers</option>
-              <option value="PRESTATAIRE">Prestataires</option>
-            </select>
-          </label>
-
-          <label class="flex items-center gap-2 text-sm text-slate-600">
-            <input type="checkbox" v-model="unreadOnly" />
-            <span>Non lues uniquement</span>
-          </label>
-
-          <button
-            type="button"
-            class="rounded-full bg-[#020B51] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#020B51]/90 disabled:cursor-not-allowed disabled:opacity-50"
-            :disabled="createSubmitting"
-            @click="openCreateNotificationModal"
-          >
-            Créer une notification
-          </button>
-        </div>
+          <span class="rounded-[14px] bg-[#6B8CFF] px-[0.28em] text-white">utilisateurs</span>
+        </h1>
+        <p class="mt-1 text-sm text-[#8B8EA3]">
+          Historique des notifications push envoyées aux particuliers et prestataires.
+        </p>
       </div>
-
-      <div class="mb-4 flex flex-wrap items-center justify-end gap-2">
-        <label class="text-sm text-slate-600">
-          <span class="sr-only">Type</span>
-          <input
-            v-model="typeFilter"
-            type="text"
-            placeholder="Type (optionnel)"
-            class="w-56 rounded-full border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-800 outline-none focus:border-[#020B51]/30"
-          />
-        </label>
-      </div>
-
-      <div
-        v-if="sendSuccess"
-        class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800"
+      <button
+        type="button"
+        class="inline-flex items-center gap-2 rounded-full bg-[#020B51] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#020B51]/90 disabled:cursor-not-allowed disabled:opacity-40"
+        :disabled="createSubmitting"
+        @click="openCreateNotificationModal"
       >
-        {{ sendSuccess }}
-      </div>
+        <span class="text-lg leading-none">+</span>
+        Créer une notification
+      </button>
+    </div>
 
-      <div
-        v-if="loadError"
-        class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
-      >
-        {{ loadError }}
-      </div>
+    <AdminNotificationsTabs />
 
-      <div class="overflow-x-auto rounded-xl border border-slate-200">
-        <table class="min-w-full bg-white text-left text-sm">
-          <thead class="bg-[#020B51] text-white">
+    <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          v-for="f in audienceFilters"
+          :key="f.key"
+          type="button"
+          class="admin-filter-pill"
+          :class="audience === f.key ? 'admin-filter-pill-active' : 'admin-filter-pill-idle'"
+          @click="audience = f.key"
+        >
+          {{ f.label }} · {{ f.count }}
+        </button>
+        <button
+          type="button"
+          class="admin-filter-pill"
+          :class="unreadOnly ? 'admin-filter-pill-active' : 'admin-filter-pill-idle'"
+          :aria-pressed="unreadOnly"
+          @click="unreadOnly = !unreadOnly"
+        >
+          Non lues · {{ unreadCount }}
+        </button>
+      </div>
+      <label class="relative block w-full max-w-md">
+        <input
+          v-model="typeFilter"
+          type="search"
+          placeholder="Filtrer par type..."
+          class="h-11 w-full rounded-full border border-[#E4E6F0] bg-white pl-11 pr-4 text-sm text-[#020B51] outline-none placeholder:text-[#8B8EA3] focus:border-[#020B51]/30"
+        >
+        <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#8B8EA3]">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path stroke-linecap="round" d="m20 20-3.5-3.5" />
+          </svg>
+        </span>
+      </label>
+    </div>
+
+    <div
+      v-if="sendSuccess"
+      class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800"
+    >
+      {{ sendSuccess }}
+    </div>
+
+    <div
+      v-if="loadError"
+      class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
+    >
+      {{ loadError }}
+    </div>
+
+    <section class="admin-table-card">
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
             <tr>
-              <th class="px-4 py-3 font-medium">Date</th>
-              <th class="px-4 py-3 font-medium">Cible</th>
-              <th class="px-4 py-3 font-medium">Titre</th>
-              <th class="px-4 py-3 font-medium">Type</th>
-              <th class="px-4 py-3 font-medium">Statut</th>
+              <th>Date</th>
+              <th>Cible</th>
+              <th>Titre</th>
+              <th>Type</th>
+              <th>Statut</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-200 text-slate-700">
-            <tr v-if="loading">
-              <td colspan="5" class="px-4 py-8 text-center text-slate-500">
-                Chargement…
-              </td>
+          <tbody>
+            <tr v-if="loading" class="admin-table-empty">
+              <td colspan="5" class="px-5 py-10 text-center text-[#8B8EA3]">Chargement…</td>
             </tr>
-            <tr v-else-if="!pageItems.length">
-              <td colspan="5" class="px-4 py-8 text-center text-slate-400">
-                Aucune notification.
-              </td>
+            <tr v-else-if="!pageItems.length" class="admin-table-empty">
+              <td colspan="5" class="px-5 py-10 text-center text-[#8B8EA3]">Aucune notification.</td>
             </tr>
             <tr v-for="n in pageItems" :key="n.id">
-              <td class="whitespace-nowrap px-4 py-3">{{ formatDate(n.createdAt) }}</td>
-              <td class="px-4 py-3">
+              <td class="whitespace-nowrap text-[#5B6180]">{{ formatDate(n.createdAt) }}</td>
+              <td>
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="font-medium text-slate-900">{{ n.displayName }}</span>
+                  <span class="font-semibold text-[#020B51]">{{ n.displayName }}</span>
                   <span
-                    class="inline-flex rounded-full px-2 py-0.5 text-xs font-semibold"
-                    :class="n.userRole === 'PARTICULIER' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'"
+                    class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold"
+                    :class="n.userRole === 'PARTICULIER' ? 'bg-[#FFF3DC] text-[#9A6200]' : 'bg-[#E7F7EE] text-[#127A45]'"
                   >
                     {{ n.userRole === 'PARTICULIER' ? 'Particulier' : 'Prestataire' }}
                   </span>
                 </div>
               </td>
-              <td class="px-4 py-3">
-                <div class="max-w-[420px] truncate" :title="n.body ? `${n.title}: ${n.body}` : n.title">
+              <td>
+                <div class="max-w-[420px] truncate text-[#020B51]" :title="n.body ? `${n.title}: ${n.body}` : n.title">
                   {{ n.title }}
                 </div>
               </td>
-              <td class="px-4 py-3">{{ n.type ?? '—' }}</td>
-              <td class="px-4 py-3">
+              <td class="text-[#5B6180]">{{ n.type ?? '—' }}</td>
+              <td>
                 <span
-                  class="inline-flex rounded-full px-3 py-1 text-xs font-semibold"
-                  :class="n.lu ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'"
+                  class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold"
+                  :class="n.lu ? 'bg-[#E7F7EE] text-[#127A45]' : 'bg-[#FFF1F1] text-rose-600'"
                 >
+                  <i
+                    class="h-2 w-2 rounded-full"
+                    :class="n.lu ? 'bg-[#22A35A]' : 'bg-rose-500'"
+                    aria-hidden="true"
+                  />
                   {{ n.lu ? 'Lu' : 'Non lu' }}
                 </span>
               </td>
             </tr>
           </tbody>
         </table>
-        <AdminListPagination
-          :page="page"
-          :total-pages="totalPages"
-          :total="listTotal"
-          :page-size="pageSize"
-          @update:page="goToPage"
-        />
       </div>
+      <AdminListPagination
+        :page="page"
+        :total-pages="totalPages"
+        :total="listTotal"
+        :page-size="pageSize"
+        @update:page="goToPage"
+      />
     </section>
   </div>
 
@@ -278,7 +292,7 @@
                   >
                     Aucun client trouvé.
                   </div>
-                  <div v-else class="divide-y divide-slate-100">
+                  <div v-else >
                     <label
                       v-for="c in createClients"
                       :key="c.userId"
@@ -334,7 +348,7 @@
                   >
                     Aucun prestataire trouvé.
                   </div>
-                  <div v-else class="divide-y divide-slate-100">
+                  <div v-else >
                     <label
                       v-for="p in filteredPrestataires"
                       :key="p.userId"
@@ -461,6 +475,22 @@ const {
   totalPages,
   goToPage,
 } = useAdminListQuery(filteredNotifications)
+
+const audienceFilters = computed(() => [
+  { key: 'TOUT' as const, label: 'Tout', count: notifications.value.length },
+  {
+    key: 'PARTICULIER' as const,
+    label: 'Particuliers',
+    count: notifications.value.filter((n) => n.userRole === 'PARTICULIER').length,
+  },
+  {
+    key: 'PRESTATAIRE' as const,
+    label: 'Prestataires',
+    count: notifications.value.filter((n) => n.userRole === 'PRESTATAIRE').length,
+  },
+])
+
+const unreadCount = computed(() => notifications.value.filter((n) => !n.lu).length)
 
 watch([audience, unreadOnly, typeFilter], () => {
   page.value = 1

@@ -1,10 +1,7 @@
 import {
-  ADMIN_SESSION_MAX_AGE_SEC,
   clearAdminSession,
   getAdminAccessToken,
 } from './useAdminSession'
-
-export { ADMIN_SESSION_MAX_AGE_SEC, clearAdminSession }
 
 function isUnauthorized(err: unknown): boolean {
   const e = err as {
@@ -25,7 +22,7 @@ function resolveAdminApiBases(config: ReturnType<typeof useRuntimeConfig>): stri
   const configured = String(config.public.apiBase ?? '').trim()
   if (!configured) {
     return import.meta.dev
-      ? ['http://127.0.0.1:3001', 'http://localhost:3001', 'http://[::1]:3001']
+      ? ['http://127.0.0.1:3001', 'http://localhost:3001']
       : ['https://milleservice-backend-aacp.onrender.com']
   }
   if (configured.startsWith('https://')) {
@@ -35,7 +32,6 @@ function resolveAdminApiBases(config: ReturnType<typeof useRuntimeConfig>): stri
     configured,
     'http://127.0.0.1:3001',
     'http://localhost:3001',
-    'http://[::1]:3001',
   ]
 }
 

@@ -1,99 +1,99 @@
 <template>
-  <div class="space-y-4">
-    <section class="grid gap-3 md:grid-cols-3">
-      <article class="rounded-2xl bg-white p-5 shadow-sm">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <p class="text-xs font-semibold uppercase text-slate-500">Total solde</p>
-            <p class="mt-2 text-2xl font-semibold text-slate-800 sm:text-3xl">{{ formatFcfa(summary.totalSolde) }}</p>
-            <p class="mt-2 text-xs text-slate-400">Total cumulé</p>
-          </div>
-          <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-600" aria-hidden="true">
-            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-3h6a3 3 0 1 0 0-6H9a3 3 0 1 1 0-6h7.5" />
-            </svg>
-          </span>
-        </div>
-      </article>
-      <article class="rounded-2xl bg-white p-5 shadow-sm">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <p class="text-xs font-semibold uppercase text-slate-500">Crédit</p>
-            <p class="mt-2 text-2xl font-semibold text-emerald-600 sm:text-3xl">{{ formatFcfa(summary.credit) }}</p>
-            <p class="mt-2 text-xs text-slate-400">Total cumulé</p>
-          </div>
-          <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600" aria-hidden="true">
-            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-3h6a3 3 0 1 0 0-6H9a3 3 0 1 1 0-6h7.5" />
-            </svg>
-          </span>
-        </div>
-      </article>
-      <article class="rounded-2xl bg-white p-5 shadow-sm">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <p class="text-xs font-semibold uppercase text-slate-500">Retrait</p>
-            <p class="mt-2 text-2xl font-semibold text-rose-600 sm:text-3xl">{{ formatFcfa(summary.retraitTotal) }}</p>
-            <p class="mt-2 text-xs text-slate-400">Total cumulé</p>
-          </div>
-          <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-600" aria-hidden="true">
-            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-3h6a3 3 0 1 0 0-6H9a3 3 0 1 1 0-6h7.5" />
-            </svg>
-          </span>
-        </div>
-      </article>
-    </section>
-
-    <section class="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
-      <div
-        v-if="loadError"
-        class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
-      >
-        {{ loadError }}
+  <div class="space-y-5">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h1 class="text-[28px] font-bold leading-tight text-[#020B51] sm:text-[32px]">
+          Demandes
+          <span class="rounded-[14px] bg-[#6B8CFF] px-[0.28em] text-white">Wallet</span>
+        </h1>
+        <p class="mt-1 text-sm text-[#8B8EA3]">
+          Demandes de retrait des prestataires.
+        </p>
       </div>
-      <div
-        v-if="actionError"
-        class="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
-      >
-        {{ actionError }}
-      </div>
+    </div>
 
-      <div class="mb-4">
-        <h2 class="text-xl font-semibold text-slate-800">Demandes de retraits</h2>
+    <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          v-for="f in filters"
+          :key="f.key"
+          type="button"
+          class="admin-filter-pill"
+          :class="statutFilter === f.key ? 'admin-filter-pill-active' : 'admin-filter-pill-idle'"
+          @click="statutFilter = f.key"
+        >
+          {{ f.label }} · {{ f.count }}
+        </button>
       </div>
+      <label class="relative block w-full max-w-md">
+        <input
+          v-model="localSearch"
+          type="search"
+          placeholder="Rechercher un prestataire..."
+          class="h-11 w-full rounded-full border border-[#E4E6F0] bg-white pl-11 pr-4 text-sm text-[#020B51] outline-none placeholder:text-[#8B8EA3] focus:border-[#020B51]/30"
+        >
+        <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#8B8EA3]">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path stroke-linecap="round" d="m20 20-3.5-3.5" />
+          </svg>
+        </span>
+      </label>
+    </div>
 
-      <div class="overflow-x-auto rounded-xl border border-slate-200">
-        <table class="min-w-full bg-white text-left text-sm">
-          <thead class="bg-[#020B51] text-white">
+    <div
+      v-if="loadError"
+      class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
+    >
+      {{ loadError }}
+    </div>
+    <div
+      v-if="actionError"
+      class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+    >
+      {{ actionError }}
+    </div>
+
+    <section class="admin-table-card">
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
             <tr>
-              <th class="px-4 py-3 font-medium">Date</th>
-              <th class="px-4 py-3 font-medium">Prestataires</th>
-              <th class="px-4 py-3 font-medium">Montant</th>
-              <th class="px-4 py-3 font-medium">Wallet</th>
-              <th class="px-4 py-3 font-medium">Statut</th>
-              <th class="px-4 py-3 font-medium text-right">Action</th>
+              <th>Date</th>
+              <th>Prestataire</th>
+              <th>Montant</th>
+              <th>Wallet</th>
+              <th>Statut</th>
+              <th class="admin-table-action">Action</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-200 text-slate-600">
-            <tr v-if="loading">
-              <td colspan="6" class="px-4 py-8 text-center text-slate-400">Chargement…</td>
+          <tbody>
+            <tr v-if="loading" class="admin-table-empty">
+              <td colspan="6" class="px-5 py-10 text-center text-[#8B8EA3]">Chargement…</td>
             </tr>
-            <tr v-else-if="!pageItems.length">
-              <td colspan="6" class="px-4 py-8 text-center text-slate-400">Aucune demande de retrait.</td>
+            <tr v-else-if="!pageItems.length" class="admin-table-empty">
+              <td colspan="6" class="px-5 py-10 text-center text-[#8B8EA3]">Aucune demande de retrait.</td>
             </tr>
             <tr v-for="row in pageItems" :key="row.id">
-              <td class="whitespace-nowrap px-4 py-3">{{ formatDate(row.date) }}</td>
-              <td class="px-4 py-3 font-medium text-slate-800">{{ row.prestataireNom }}</td>
-              <td class="px-4 py-3">{{ row.montant == null ? '—' : formatFcfa(row.montant) }}</td>
-              <td class="px-4 py-3">{{ row.wallet }}</td>
-              <td class="px-4 py-3">
-                <span class="text-sm font-semibold" :class="statusClass(row.status)">
+              <td class="whitespace-nowrap text-[#5B6180]">{{ formatDate(row.date) }}</td>
+              <td class="font-semibold text-[#020B51]">{{ row.prestataireNom }}</td>
+              <td class="font-semibold text-[#020B51]">{{ row.montant == null ? '—' : formatFcfa(row.montant) }}</td>
+              <td class="text-[#5B6180]">{{ row.wallet }}</td>
+              <td>
+                <span
+                  class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold"
+                  :class="statusBadgeClass(row.status)"
+                >
+                  <i
+                    class="h-2 w-2 rounded-full"
+                    :class="statusDotClass(row.status)"
+                    aria-hidden="true"
+                  />
                   {{ statusLabel(row.status) }}
                 </span>
               </td>
-              <td class="px-4 py-3 text-right">
-                <div v-if="row.status === 'EN_ATTENTE'" class="inline-flex flex-wrap justify-end gap-2">
+              <td class="admin-table-action">
+                <div v-if="row.status === 'EN_ATTENTE'" class="inline-flex flex-wrap items-center justify-center gap-2">
                   <AdminActionButton
                     variant="success"
                     class="px-4 py-1.5 text-xs"
@@ -112,7 +112,7 @@
                     {{ actingId === row.id && !paymentModalOpen ? 'Rejet…' : 'Rejeté' }}
                   </AdminActionButton>
                 </div>
-                <span v-else class="text-sm text-slate-400">—</span>
+                <span v-else class="text-sm text-[#8B8EA3]">—</span>
               </td>
             </tr>
           </tbody>
@@ -138,7 +138,7 @@
       >
         <div class="relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
           <div class="flex items-start justify-between gap-3">
-            <h2 id="paiement-modal-title" class="text-lg font-semibold text-slate-900">Valider la demande</h2>
+            <h2 id="paiement-modal-title" class="text-lg font-bold text-[#020B51]">Valider la demande</h2>
             <button
               type="button"
               class="rounded-full p-1 text-rose-500 transition hover:bg-rose-50"
@@ -279,16 +279,29 @@ function statusLabel(s: WithdrawalRequestStatus): string {
   }
 }
 
-function statusClass(s: WithdrawalRequestStatus): string {
+function statusBadgeClass(s: WithdrawalRequestStatus): string {
   switch (s) {
     case 'EN_ATTENTE':
-      return 'text-amber-600'
+      return 'bg-[#FFF4E0] text-[#B26A00]'
     case 'REFUSE':
-      return 'text-rose-600'
+      return 'bg-[#FFF1F1] text-rose-600'
     case 'TRAITE':
-      return 'text-emerald-600'
+      return 'bg-[#E7F7EE] text-[#127A45]'
     default:
-      return 'text-slate-500'
+      return 'bg-[#EEF0F4] text-[#5B6180]'
+  }
+}
+
+function statusDotClass(s: WithdrawalRequestStatus): string {
+  switch (s) {
+    case 'EN_ATTENTE':
+      return 'bg-[#F5A524]'
+    case 'REFUSE':
+      return 'bg-rose-500'
+    case 'TRAITE':
+      return 'bg-[#22A35A]'
+    default:
+      return 'bg-[#8B8EA3]'
   }
 }
 
@@ -335,6 +348,41 @@ const payoutOptions: { value: PayoutMethod; label: string; class: string }[] = [
   },
 ]
 
+type StatutFilter = 'all' | WithdrawalRequestStatus
+
+const statutFilter = ref<StatutFilter>('all')
+const localSearch = ref('')
+
+const filters = computed(() => [
+  { key: 'all' as const, label: 'Tous', count: rows.value.length },
+  {
+    key: 'EN_ATTENTE' as const,
+    label: 'En attente',
+    count: rows.value.filter((r) => r.status === 'EN_ATTENTE').length,
+  },
+  {
+    key: 'TRAITE' as const,
+    label: 'Acceptés',
+    count: rows.value.filter((r) => r.status === 'TRAITE').length,
+  },
+  {
+    key: 'REFUSE' as const,
+    label: 'Rejetés',
+    count: rows.value.filter((r) => r.status === 'REFUSE').length,
+  },
+])
+
+const filteredRows = computed(() => {
+  const q = localSearch.value.trim().toLowerCase()
+  return rows.value.filter((r) => {
+    if (statutFilter.value !== 'all' && r.status !== statutFilter.value) return false
+    if (!q) return true
+    return [r.prestataireNom, r.wallet, r.prestataireTelephone]
+      .filter(Boolean)
+      .some((v) => String(v).toLowerCase().includes(q))
+  })
+})
+
 const {
   page,
   pageSize,
@@ -342,7 +390,11 @@ const {
   total: listTotal,
   totalPages,
   goToPage,
-} = useAdminListQuery(rows)
+} = useAdminListQuery(filteredRows)
+
+watch([statutFilter, localSearch], () => {
+  page.value = 1
+})
 
 onMounted(async () => {
   await loadSummary()

@@ -48,8 +48,8 @@
       >
         <div class="mb-10 flex flex-col items-center">
           <img
-            src="/images/logo.png"
-            alt="Mille Services"
+            src="/images/logo/mille-services-logo-bleu.svg"
+            alt="1000 Services"
             class="h-20 w-auto object-contain"
             width="90"
             height="90"
@@ -174,8 +174,21 @@ const errorMessage = ref('')
 
 type LoginApiResponse = {
   access_token?: string
-  data?: { access_token?: string; user?: { role?: string; email?: string } }
-  user?: { role?: string; email?: string }
+  data?: {
+    access_token?: string
+    user?: {
+      role?: string
+      email?: string
+      isAdministrateur?: boolean
+      displayName?: string | null
+    }
+  }
+  user?: {
+    role?: string
+    email?: string
+    isAdministrateur?: boolean
+    displayName?: string | null
+  }
 }
 
 function messageFromApiError(err: unknown): string | null {
@@ -206,7 +219,6 @@ function adminLoginCandidateBases(configuredBase: string): string[] {
   const localBases = [
     'http://127.0.0.1:3001',
     'http://localhost:3001',
-    'http://[::1]:3001',
   ]
   const prodBase = 'https://milleservice-backend-aacp.onrender.com'
   const apiBase = configuredBase || (import.meta.dev ? localBases[0] : prodBase)
@@ -236,17 +248,24 @@ async function submitLogin() {
     if (!response) throw lastError ?? new Error('Aucune API disponible')
 
     const accessToken = response.access_token ?? response.data?.access_token
-    const userRole = response.user?.role ?? response.data?.user?.role
-    const userEmail = response.user?.email ?? response.data?.user?.email
+    const user = response.user ?? response.data?.user
+    const userRole = user?.role
+    const userEmail = user?.email
+    const isAdministrateur = Boolean(user?.isAdministrateur)
 
     if (!accessToken || userRole !== 'ADMIN') {
       throw new Error('Connexion admin invalide')
     }
 
-    const displayName = userEmail?.trim() || email.value.trim() || 'Admin'
+    const displayName =
+      user?.displayName?.trim() ||
+      userEmail?.trim() ||
+      email.value.trim() ||
+      'Admin'
     setAdminSession({
       accessToken,
       displayName,
+      isAdministrateur,
       remember: rememberMe.value,
     })
 

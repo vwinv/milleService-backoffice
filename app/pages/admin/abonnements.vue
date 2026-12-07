@@ -1,115 +1,125 @@
 <template>
-  <div class="space-y-4">
-    <section class="grid gap-3 md:grid-cols-3">
-      <article class="rounded-2xl bg-white p-5 shadow-sm">
-        <p class="text-xs font-semibold uppercase text-slate-500">Total abonnements</p>
-        <p class="mt-2 text-3xl font-semibold text-slate-800">{{ stats.total }}</p>
-      </article>
-      <article class="rounded-2xl bg-white p-5 shadow-sm">
-        <p class="text-xs font-semibold uppercase text-slate-500">Actifs</p>
-        <p class="mt-2 text-3xl font-semibold text-emerald-600">{{ stats.actifs }}</p>
-      </article>
-      <article class="rounded-2xl bg-white p-5 shadow-sm">
-        <p class="text-xs font-semibold uppercase text-slate-500">Expirés</p>
-        <p class="mt-2 text-3xl font-semibold text-amber-600">{{ stats.expires }}</p>
-      </article>
-    </section>
-
-    <section class="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
-      <div
-        v-if="loadError"
-        class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
+  <div class="space-y-5">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h1 class="text-[28px] font-bold leading-tight text-[#020B51] sm:text-[32px]">
+          Abonnements
+          <span class="rounded-[14px] bg-[#6B8CFF] px-[0.28em] text-white">prestataires</span>
+        </h1>
+      </div>
+      <button
+        type="button"
+        class="inline-flex items-center gap-2 rounded-full bg-[#020B51] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#020B51]/90"
+        @click="openCreateModal"
       >
-        {{ loadError }}
-      </div>
+        <span class="text-lg leading-none">+</span>
+        Créer un abonnement
+      </button>
+    </div>
 
-      <div class="mb-4">
-        <h2 class="text-xl font-semibold text-slate-800">Abonnements prestataires</h2>
-      </div>
-
-      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            v-for="tab in statutTabs"
-            :key="tab.value"
-            type="button"
-            class="rounded-full px-4 py-2 text-sm font-semibold transition"
-            :class="
-              statutFilter === tab.value
-                ? 'bg-[#020B51] text-white'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            "
-            @click="statutFilter = tab.value"
-          >
-            {{ tab.label }}
-          </button>
-        </div>
+    <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div class="flex flex-wrap items-center gap-2">
         <button
+          v-for="f in filters"
+          :key="f.key"
           type="button"
-          class="rounded-full bg-rose-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-700"
-          @click="openCreateModal"
+          class="admin-filter-pill"
+          :class="statutFilter === f.key ? 'admin-filter-pill-active' : 'admin-filter-pill-idle'"
+          @click="statutFilter = f.key"
         >
-          Créer un abonnement
+          {{ f.label }} · {{ f.count }}
         </button>
       </div>
+      <label class="relative block w-full max-w-md">
+        <input
+          v-model="localSearch"
+          type="search"
+          placeholder="Rechercher un prestataire..."
+          class="h-11 w-full rounded-full border border-[#E4E6F0] bg-white pl-11 pr-4 text-sm text-[#020B51] outline-none placeholder:text-[#8B8EA3] focus:border-[#020B51]/30"
+        >
+        <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#8B8EA3]">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path stroke-linecap="round" d="m20 20-3.5-3.5" />
+          </svg>
+        </span>
+      </label>
+    </div>
 
-      <div class="overflow-x-auto rounded-xl border border-slate-200">
-        <table class="min-w-full bg-white text-left text-sm">
-          <thead class="bg-[#020B51] text-white">
+    <div
+      v-if="loadError"
+      class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
+    >
+      {{ loadError }}
+    </div>
+
+    <section class="admin-table-card">
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
             <tr>
-              <th class="px-4 py-3 font-medium">Prestataire</th>
-              <th class="px-4 py-3 font-medium">Offre</th>
-              <th class="px-4 py-3 font-medium">Début</th>
-              <th class="px-4 py-3 font-medium">Fin prévue</th>
-              <th class="px-4 py-3 font-medium">Statut</th>
-              <th class="px-4 py-3 font-medium text-right">Actions</th>
+              <th>Prestataire</th>
+              <th>Offre</th>
+              <th>Début</th>
+              <th>Fin prévue</th>
+              <th>Statut</th>
+              <th class="admin-table-action">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-200 text-slate-700">
-            <tr v-if="loading">
-              <td colspan="6" class="px-4 py-8 text-center text-slate-400">Chargement…</td>
+          <tbody>
+            <tr v-if="loading" class="admin-table-empty">
+              <td colspan="6" class="px-5 py-10 text-center text-[#8B8EA3]">Chargement…</td>
             </tr>
-            <tr v-else-if="!pageItems.length">
-              <td colspan="6" class="px-4 py-8 text-center text-slate-400">Aucun abonnement.</td>
+            <tr v-else-if="!pageItems.length" class="admin-table-empty">
+              <td colspan="6" class="px-5 py-10 text-center text-[#8B8EA3]">Aucun abonnement.</td>
             </tr>
             <tr v-for="row in pageItems" :key="row.id">
-              <td class="px-4 py-3">
-                <p class="font-medium text-slate-800">{{ row.prestataireNom }}</p>
-                <p class="text-xs text-slate-500">{{ row.prestataireEmail }}</p>
+              <td>
+                <div class="min-w-0">
+                  <p class="truncate font-semibold text-[#020B51]">{{ row.prestataireNom }}</p>
+                  <p class="truncate text-[12px] text-[#8B8EA3]">{{ row.prestataireEmail }}</p>
+                </div>
               </td>
-              <td class="px-4 py-3">
-                <p class="font-medium">{{ row.offreLibelle }}</p>
-                <p class="text-xs text-slate-500">{{ formatMoney(row.offrePrix) }} · {{ row.dureeMois }} mois</p>
+              <td>
+                <div class="min-w-0">
+                  <p class="truncate font-semibold text-[#020B51]">{{ row.offreLibelle }}</p>
+                  <p class="truncate text-[12px] text-[#8B8EA3]">{{ formatMoney(row.offrePrix) }} · {{ row.dureeMois }} mois</p>
+                </div>
               </td>
-              <td class="px-4 py-3 whitespace-nowrap">{{ formatDate(row.dateDebut) }}</td>
-              <td class="px-4 py-3 whitespace-nowrap">{{ formatDate(row.dateFin) }}</td>
-              <td class="px-4 py-3">
+              <td class="whitespace-nowrap text-[#5B6180]">{{ formatDate(row.dateDebut) }}</td>
+              <td class="whitespace-nowrap text-[#5B6180]">{{ formatDate(row.dateFin) }}</td>
+              <td>
                 <div class="flex flex-col items-start gap-1">
                   <span
-                    class="inline-flex rounded-full px-3 py-1 text-xs font-semibold"
+                    class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold"
                     :class="statutBadgeClass(row.statutAffichage)"
                   >
+                    <i
+                      class="h-2 w-2 rounded-full"
+                      :class="statutDotClass(row.statutAffichage)"
+                      aria-hidden="true"
+                    />
                     {{ statutLabel(row.statutAffichage) }}
                   </span>
                   <span
                     v-if="expireDansLabel(row)"
-                    class="text-xs font-medium text-amber-700"
+                    class="text-xs font-medium text-[#B26A00]"
                   >
                     {{ expireDansLabel(row) }}
                   </span>
                 </div>
               </td>
-              <td class="px-4 py-3 text-right">
+              <td class="admin-table-action">
                 <button
                   v-if="shouldShowRenew(row)"
                   type="button"
-                  class="rounded-full bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-rose-700 disabled:opacity-50"
+                  class="rounded-full bg-[#FFF1F1] px-3 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-100 disabled:opacity-50"
                   :disabled="actionId === row.id"
                   @click="openPaymentModal(row)"
                 >
                   Renouveler l'abonnement
                 </button>
-                <span v-else class="text-xs text-slate-400">—</span>
+                <span v-else class="text-xs text-[#8B8EA3]">—</span>
               </td>
             </tr>
           </tbody>
@@ -131,7 +141,7 @@
         @click.self="closeCreateModal"
       >
         <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-          <h3 class="text-lg font-semibold text-slate-800">Créer un abonnement</h3>
+          <h3 class="text-lg font-bold text-[#020B51]">Créer un abonnement</h3>
           <p class="mt-1 text-sm text-slate-500">Choisissez le prestataire à abonner.</p>
 
           <input
@@ -153,7 +163,7 @@
               :key="pr.id"
               type="button"
               class="flex w-full flex-col items-start border-b border-slate-100 px-4 py-3 text-left text-sm transition last:border-b-0 hover:bg-slate-50"
-              :class="createPrestataireId === pr.id ? 'bg-rose-50' : ''"
+              :class="createPrestataireId === pr.id ? 'bg-[#EEF2FF]' : ''"
               @click="createPrestataireId = pr.id"
             >
               <span class="font-medium text-slate-800">{{ pr.nom }}</span>
@@ -172,7 +182,6 @@
               Annuler
             </button>
             <AdminActionButton
-              variant="danger"
               :disabled="!createPrestataireId"
               @click="confirmCreatePrestataire"
             >
@@ -188,7 +197,7 @@
         @click.self="closePaymentModal"
       >
         <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-          <h3 class="text-lg font-semibold text-slate-800">
+          <h3 class="text-lg font-bold text-[#020B51]">
             {{ paymentIsCreate ? 'Créer un abonnement' : "Renouveler l'abonnement" }}
           </h3>
           <p v-if="paymentTarget" class="mt-1 text-sm text-slate-500">
@@ -218,7 +227,7 @@
                 class="rounded-xl border px-3 py-2.5 text-sm font-semibold transition"
                 :class="
                   paymentMethod === opt.value
-                    ? 'border-rose-600 bg-rose-50 text-rose-700'
+                    ? 'border-[#020B51] bg-[#EEF2FF] text-[#020B51]'
                     : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
                 "
                 @click="paymentMethod = opt.value"
@@ -269,7 +278,7 @@
             </button>
             <AdminActionButton
               v-if="!paymentInfo && !paymentWaiting"
-              variant="danger"
+              :variant="paymentIsCreate ? 'primary' : 'danger'"
               :loading="paymentSaving"
               :disabled="!canSubmitPayment"
               @click="submitPayment"
@@ -317,28 +326,34 @@ type PrestataireCreateOption = {
   telephone: string
 }
 
-const statutTabs = [
-  { value: 'all' as const, label: 'Tous' },
-  { value: 'actif' as const, label: 'Actifs' },
-  { value: 'expire' as const, label: 'Expirés' },
-]
-
 const items = ref<AbonnementRow[]>([])
 const stats = reactive({ total: 0, actifs: 0, expires: 0 })
 const loading = ref(true)
 const loadError = ref('')
 const statutFilter = ref<'all' | 'actif' | 'expire'>('all')
 const actionId = ref<string | null>(null)
+const localSearch = ref('')
+
+const filters = computed(() => [
+  { key: 'all' as const, label: 'Tous', count: stats.total },
+  { key: 'actif' as const, label: 'Actifs', count: stats.actifs },
+  { key: 'expire' as const, label: 'Expirés', count: stats.expires },
+])
 
 const filteredByStatut = computed(() => {
-  const list = items.value
+  let list = items.value
   if (statutFilter.value === 'actif') {
-    return list.filter((r) => r.statutAffichage === 'ACTIF')
+    list = list.filter((r) => r.statutAffichage === 'ACTIF')
+  } else if (statutFilter.value === 'expire') {
+    list = list.filter((r) => r.statutAffichage === 'EXPIRE')
   }
-  if (statutFilter.value === 'expire') {
-    return list.filter((r) => r.statutAffichage === 'EXPIRE')
-  }
-  return list
+  const q = localSearch.value.trim().toLowerCase()
+  if (!q) return list
+  return list.filter((r) =>
+    [r.prestataireNom, r.prestataireEmail, r.offreLibelle]
+      .filter(Boolean)
+      .some((v) => String(v).toLowerCase().includes(q)),
+  )
 })
 
 const {
@@ -350,7 +365,7 @@ const {
   goToPage,
 } = useAdminListQuery(filteredByStatut)
 
-watch(statutFilter, () => {
+watch([statutFilter, localSearch], () => {
   page.value = 1
 })
 
@@ -714,9 +729,15 @@ function statutLabel(s: StatutAffichage) {
 }
 
 function statutBadgeClass(s: StatutAffichage) {
-  if (s === 'ACTIF') return 'bg-emerald-100 text-emerald-700'
-  if (s === 'ANNULE') return 'bg-slate-100 text-slate-600'
-  return 'bg-amber-100 text-amber-800'
+  if (s === 'ACTIF') return 'bg-[#E7F7EE] text-[#127A45]'
+  if (s === 'ANNULE') return 'bg-[#EEF0F4] text-[#5B6180]'
+  return 'bg-[#FFF4E0] text-[#B26A00]'
+}
+
+function statutDotClass(s: StatutAffichage) {
+  if (s === 'ACTIF') return 'bg-[#22A35A]'
+  if (s === 'ANNULE') return 'bg-[#8B8EA3]'
+  return 'bg-[#F5A524]'
 }
 
 useHead({ title: 'Abonnements' })

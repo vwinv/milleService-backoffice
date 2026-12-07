@@ -5,6 +5,162 @@
 @layer base {
   html,
   body {
-    @apply bg-white;
+    @apply bg-white antialiased font-sans;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+}
+
+@layer components {
+  /* Tableaux admin — lignes blanches, hover, colonne Voir sticky */
+  .admin-table-card {
+    @apply overflow-hidden rounded-[28px] border border-[#E8EBF5] bg-white;
+    box-shadow: 0 8px 28px rgba(2, 11, 81, 0.05);
+  }
+
+  .admin-table-wrap {
+    @apply -mx-0 overflow-x-auto;
+  }
+
+  .admin-table {
+    @apply w-full min-w-[720px] border-collapse text-left text-[13px] text-[#020B51];
+  }
+
+  .admin-table > thead > tr > th {
+    white-space: nowrap;
+    padding: 0.875rem 1rem;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #8b8ea3;
+    background: transparent;
+    border: none;
+  }
+
+  .admin-table > thead > tr > th:first-child {
+    padding-left: 1.25rem;
+  }
+
+  .admin-table > thead > tr > th:last-child {
+    padding-right: 1.25rem;
+  }
+
+  .admin-table > tbody > tr > td {
+    padding: 1rem;
+    vertical-align: middle;
+    border: none;
+    border-bottom: 1px solid #eef0f6;
+    background: #ffffff;
+  }
+
+  .admin-table > tbody > tr > td:first-child {
+    padding-left: 1.25rem;
+  }
+
+  .admin-table > tbody > tr > td:last-child {
+    padding-right: 1.25rem;
+  }
+
+  .admin-table > tbody > tr {
+    background: #ffffff;
+  }
+
+  .admin-table > tbody > tr:hover > td {
+    background: #f5f7fc;
+  }
+
+  .admin-table tbody tr.admin-table-empty > td,
+  .admin-table tbody tr.admin-table-empty:hover > td {
+    background: #ffffff;
+    border-bottom: none;
+  }
+
+  .admin-table > thead > tr > th.admin-table-action,
+  .admin-table > tbody > tr > td.admin-table-action {
+    position: sticky;
+    right: 0;
+    z-index: 2;
+    text-align: center;
+    background: #ffffff;
+    box-shadow: -16px 0 28px -14px rgba(15, 23, 80, 0.18);
+  }
+
+  .admin-table > thead > tr > th.admin-table-action {
+    z-index: 3;
+    color: #020b51;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .admin-table > tbody > tr:hover > td.admin-table-action {
+    background: #f5f7fc;
+  }
+
+  .admin-view-btn {
+    @apply inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#E7ECFB] text-[#1B2A6B] transition hover:bg-[#D7DFF7];
+  }
+
+  .admin-filter-pill {
+    @apply inline-flex min-h-11 items-center gap-3 rounded-full px-5 py-2.5 text-[14px] font-semibold transition;
+  }
+
+  .admin-filter-pill-active {
+    @apply bg-[#020B51] text-white;
+  }
+
+  .admin-filter-pill-idle {
+    @apply bg-white text-[#020B51] shadow-[inset_0_0_0_1px_#E6E9F4] hover:bg-[#F7F8FC];
+  }
+
+  .admin-filter-pill-icon {
+    @apply inline-flex h-[19px] w-[19px] shrink-0 items-center justify-center;
+  }
+
+  .admin-segment {
+    @apply inline-flex items-center gap-1 rounded-full bg-[#EEF0F6] p-1.5 shadow-[0_1px_2px_rgba(2,11,81,0.04)];
+  }
+
+  .admin-segment-item {
+    @apply inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-[14px] font-semibold text-[#020B51] transition;
+  }
+
+  .admin-segment-item-active {
+    @apply bg-white shadow-[0_2px_8px_rgba(2,11,81,0.10)];
+  }
+
+  .admin-segment-item-idle {
+    @apply hover:bg-white/50;
+  }
+}
+
+/* Page transitions (Nuxt pageTransition) — courtes, sans glissement lourd */
+.page-enter-active,
+.page-leave-active {
+  transition: opacity 0.16s ease;
+}
+
+.page-enter-from,
+.page-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter-active,
+  .page-leave-active {
+    transition: none;
+  }
+
+  .page-enter-from,
+  .page-leave-to {
+    opacity: 1;
+    transform: none;
   }
 }

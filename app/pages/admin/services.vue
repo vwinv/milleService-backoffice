@@ -1,200 +1,141 @@
 <template>
-  <div class="space-y-4">
-    <section class="grid gap-3 md:grid-cols-3">
-      <article class="rounded-2xl bg-white p-5 shadow-sm">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <p class="text-xs font-semibold uppercase text-slate-500">Total Métiers</p>
-            <p class="mt-2 text-3xl font-semibold text-slate-800">{{ formatInt(stats.total) }}</p>
-            <p class="mt-2 text-xs text-slate-400">Total cumulé</p>
-          </div>
-          <span
-            class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-600"
-            aria-hidden="true"
-          >
-            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M20 7h-4V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2H4a1 1 0 0 0-1 1v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a1 1 0 0 0-1-1ZM9 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2H9V5Z"
-              />
-            </svg>
-          </span>
-        </div>
-      </article>
-      <article class="rounded-2xl bg-white p-5 shadow-sm">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <p class="text-xs font-semibold uppercase text-slate-500">Métiers en activités</p>
-            <p class="mt-2 text-3xl font-semibold text-emerald-600">{{ formatInt(stats.actifs) }}</p>
-            <p class="mt-2 text-xs text-slate-400">Total cumulé</p>
-          </div>
-          <span
-            class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600"
-            aria-hidden="true"
-          >
-            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M20 7h-4V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2H4a1 1 0 0 0-1 1v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a1 1 0 0 0-1-1ZM9 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2H9V5Z"
-              />
-            </svg>
-          </span>
-        </div>
-      </article>
-      <article class="rounded-2xl bg-white p-5 shadow-sm">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <p class="text-xs font-semibold uppercase text-slate-500">Métiers en arrêt</p>
-            <p class="mt-2 text-3xl font-semibold text-rose-600">{{ formatInt(stats.inactifs) }}</p>
-            <p class="mt-2 text-xs text-slate-400">Total cumulé</p>
-          </div>
-          <span
-            class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-600"
-            aria-hidden="true"
-          >
-            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M20 7h-4V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2H4a1 1 0 0 0-1 1v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a1 1 0 0 0-1-1ZM9 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2H9V5Z"
-              />
-            </svg>
-          </span>
-        </div>
-      </article>
-    </section>
-
-    <section class="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
-      <div
-        v-if="loadError"
-        class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
-      >
-        {{ loadError }}
+  <div class="space-y-5">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h1 class="text-[28px] font-bold leading-tight text-[#020B51] sm:text-[32px]">
+          Gestion des
+          <span class="rounded-[14px] bg-[#6B8CFF] px-[0.28em] text-white">Métiers</span>
+        </h1>
       </div>
-      <div
-        v-if="actionError"
-        class="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+      <button
+        type="button"
+        class="inline-flex items-center gap-2 rounded-full bg-[#020B51] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#020B51]/90"
+        @click="openCreateModal"
       >
-        {{ actionError }}
-      </div>
+        <span class="text-lg leading-none">+</span>
+        Ajouter un métier
+      </button>
+    </div>
 
-      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            class="rounded-full px-6 py-2 text-sm font-medium transition"
-            :class="
-              activeTab === 'tous'
-                ? 'bg-[#020B51] text-white'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            "
-            @click="activeTab = 'tous'"
-          >
-            Tous
-          </button>
-          <button
-            type="button"
-            class="rounded-full px-6 py-2 text-sm font-medium transition"
-            :class="
-              activeTab === 'actifs'
-                ? 'bg-[#020B51] text-white'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            "
-            @click="activeTab = 'actifs'"
-          >
-            Actifs
-          </button>
-          <button
-            type="button"
-            class="rounded-full px-6 py-2 text-sm font-medium transition"
-            :class="
-              activeTab === 'inactifs'
-                ? 'bg-[#020B51] text-white'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            "
-            @click="activeTab = 'inactifs'"
-          >
-            Inactifs
-          </button>
-        </div>
-
+    <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div class="flex flex-wrap items-center gap-2">
         <button
+          v-for="f in filters"
+          :key="f.key"
           type="button"
-          class="rounded-full bg-[#020B51] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#020B51]/90"
-          @click="openCreateModal"
+          class="admin-filter-pill"
+          :class="activeTab === f.key ? 'admin-filter-pill-active' : 'admin-filter-pill-idle'"
+          @click="activeTab = f.key"
         >
-          Métiers +
+          {{ f.label }} · {{ f.count }}
         </button>
       </div>
+      <label class="relative block w-full max-w-md">
+        <input
+          v-model="localSearch"
+          type="search"
+          placeholder="Rechercher un métier..."
+          class="h-11 w-full rounded-full border border-[#E4E6F0] bg-white pl-11 pr-4 text-sm text-[#020B51] outline-none placeholder:text-[#8B8EA3] focus:border-[#020B51]/30"
+        >
+        <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#8B8EA3]">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path stroke-linecap="round" d="m20 20-3.5-3.5" />
+          </svg>
+        </span>
+      </label>
+    </div>
 
-      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 class="text-xl font-semibold text-slate-800">Métiers</h2>
-        <p class="text-sm text-slate-600">
-          <span class="font-medium">{{ pageSize }}</span> par page · {{ listTotal }} résultat(s)
-        </p>
-      </div>
+    <div
+      v-if="loadError"
+      class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
+    >
+      {{ loadError }}
+    </div>
+    <div
+      v-if="actionError"
+      class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+    >
+      {{ actionError }}
+    </div>
 
-      <div class="overflow-x-auto rounded-xl border border-slate-200">
-        <table class="min-w-full bg-white text-left text-sm">
-          <thead class="bg-[#020B51] text-white">
+    <section class="admin-table-card">
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
             <tr>
-              <th class="px-4 py-3 font-medium">Date d'ajout</th>
-              <th class="px-4 py-3 font-medium">Métiers</th>
-              <th class="px-4 py-3 font-medium">Icône</th>
-              <th class="px-4 py-3 font-medium">Tarif</th>
-              <th class="px-4 py-3 font-medium">Statut</th>
-              <th class="px-4 py-3 font-medium text-right"></th>
+              <th>Date d'ajout</th>
+              <th>Métier</th>
+              <th>Icône</th>
+              <th>Prestations</th>
+              <th>Statut</th>
+              <th class="admin-table-action">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-200 text-slate-700">
-            <tr v-if="loading">
-              <td colspan="6" class="px-4 py-8 text-center text-slate-400">Chargement…</td>
+          <tbody>
+            <tr v-if="loading" class="admin-table-empty">
+              <td colspan="6" class="px-5 py-10 text-center text-[#8B8EA3]">Chargement…</td>
             </tr>
-            <tr v-else-if="!pageItems.length">
-              <td colspan="6" class="px-4 py-8 text-center text-slate-400">
+            <tr v-else-if="!pageItems.length" class="admin-table-empty">
+              <td colspan="6" class="px-5 py-10 text-center text-[#8B8EA3]">
                 <template v-if="items.length && !listTotal">
                   Aucun résultat pour cette recherche ou ce filtre.
                 </template>
                 <template v-else>
-                  Aucun service à afficher.
+                  Aucun métier à afficher.
                 </template>
               </td>
             </tr>
             <tr v-for="row in pageItems" :key="row.id">
-              <td class="whitespace-nowrap px-4 py-3 text-slate-600">{{ formatDate(row.createdAt) }}</td>
-              <td class="px-4 py-3 font-medium text-slate-800">{{ row.libelle }}</td>
-              <td class="px-4 py-3">
+              <td class="whitespace-nowrap text-[#5B6180]">{{ formatDate(row.createdAt) }}</td>
+              <td class="font-semibold text-[#020B51]">{{ row.libelle }}</td>
+              <td>
                 <img
                   v-if="row.icone"
                   :src="row.icone"
                   :alt="row.libelle"
                   class="h-8 w-8 object-contain"
                 />
-                <span v-else class="text-slate-400">—</span>
+                <span v-else class="text-[#8B8EA3]">—</span>
               </td>
-              <td class="whitespace-nowrap px-4 py-3 text-slate-700">{{ formatMoney(row.tarif) }}</td>
-              <td class="px-4 py-3">
+              <td>
                 <button
                   type="button"
-                  class="inline-flex rounded-full px-3 py-1 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
-                  :class="
-                    row.actif
-                      ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
-                      : 'bg-rose-100 text-rose-700 hover:bg-rose-200'
-                  "
+                  class="inline-flex items-center gap-2 rounded-full border border-[#E2E5EF] bg-white px-3 py-1.5 text-xs font-semibold text-[#020B51] transition hover:bg-[#F7F8FC]"
+                  @click="openPrestationsModal(row)"
+                >
+                  {{ formatInt(row.prestationsCount ?? 0) }}
+                  <span class="font-medium text-[#8B8EA3]">gérer</span>
+                </button>
+              </td>
+              <td>
+                <button
+                  type="button"
+                  class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
+                  :class="row.actif ? 'bg-[#E7F7EE] text-[#127A45]' : 'bg-[#EEF0F4] text-[#5B6180]'"
                   :disabled="togglingId === row.id"
                   @click="toggleActif(row)"
                 >
-                  {{ togglingId === row.id ? '…' : row.actif ? 'Actifs' : 'En Arrêt' }}
+                  <i
+                    class="h-2 w-2 rounded-full"
+                    :class="row.actif ? 'bg-[#22A35A]' : 'bg-[#8B8EA3]'"
+                    aria-hidden="true"
+                  />
+                  {{ togglingId === row.id ? '…' : row.actif ? 'Actif' : 'En arrêt' }}
                 </button>
               </td>
-              <td class="px-4 py-3 text-right">
+              <td class="admin-table-action">
                 <div class="inline-flex flex-wrap items-center justify-end gap-2">
                   <button
                     type="button"
-                    class="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                    class="rounded-full border border-[#E2E5EF] bg-white px-3 py-1.5 text-xs font-semibold text-[#020B51] transition hover:bg-[#F7F8FC]"
+                    @click="openPrestationsModal(row)"
+                  >
+                    Prestations
+                  </button>
+                  <button
+                    type="button"
+                    class="rounded-full border border-[#E2E5EF] bg-white px-3 py-1.5 text-xs font-semibold text-[#020B51] transition hover:bg-[#F7F8FC]"
                     @click="openEditModal(row)"
                   >
                     Modifier
@@ -202,7 +143,7 @@
                   <button
                     v-if="row.actif"
                     type="button"
-                    class="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    class="rounded-full border border-[#E2E5EF] bg-white px-3 py-1.5 text-xs font-semibold text-[#5B6180] transition hover:bg-[#F7F8FC] disabled:cursor-not-allowed disabled:opacity-50"
                     :disabled="deactivatingId === row.id"
                     @click="onClickDesactiver(row)"
                   >
@@ -211,7 +152,7 @@
                   <button
                     v-else
                     type="button"
-                    class="rounded-full border border-emerald-600 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
+                    class="rounded-full bg-[#E7F7EE] px-3 py-1.5 text-xs font-semibold text-[#127A45] transition hover:bg-[#d8f1e4] disabled:cursor-not-allowed disabled:opacity-50"
                     :disabled="togglingId === row.id"
                     @click="toggleActif(row)"
                   >
@@ -240,29 +181,20 @@
         aria-modal="true"
         @click.self="closeModal"
       >
-        <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-          <h3 class="text-lg font-semibold text-slate-800">
+        <div class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[24px] bg-white p-6 shadow-xl">
+          <h3 class="text-lg font-bold text-[#020B51]">
             {{ modalMode === 'create' ? 'Nouveau métier' : 'Modifier métier' }}
           </h3>
-          <label class="mt-4 block text-sm font-medium text-slate-700">Libellé</label>
+          <label class="mt-4 block text-sm font-semibold text-[#5B6180]">Libellé</label>
           <input
             v-model="modalLibelle"
             type="text"
-            class="mt-1 w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-[#020B51]/40"
+            class="mt-1 h-11 w-full rounded-[14px] border border-[#E2E5EF] px-4 text-sm outline-none focus:border-[#020B51]"
             placeholder="Ex. Plomberie"
             @keydown.enter.prevent="submitModal"
-          />
-          <label class="mt-4 block text-sm font-medium text-slate-700">Tarif (FCFA)</label>
-          <input
-            v-model="modalTarif"
-            type="text"
-            inputmode="decimal"
-            class="mt-1 w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-[#020B51]/40"
-            placeholder="Ex. 5000"
-            @keydown.enter.prevent="submitModal"
-          />
-          <label class="mt-4 block text-sm font-medium text-slate-700">Icône</label>
-          <p class="mt-1 text-xs leading-relaxed text-slate-500">
+          >
+          <label class="mt-4 block text-sm font-semibold text-[#5B6180]">Icône</label>
+          <p class="mt-1 text-xs leading-relaxed text-[#8B8EA3]">
             PNG à fond transparent. Couleur à respecter :
             <span class="font-semibold text-[#020B51]">#020B51</span>
             <span
@@ -276,15 +208,15 @@
               v-if="modalIcone"
               :src="modalIcone"
               alt="Aperçu de l'icône"
-              class="h-12 w-12 rounded-lg border border-slate-200 object-contain p-1"
-            />
+              class="h-12 w-12 rounded-lg border border-[#E2E5EF] object-contain p-1"
+            >
             <input
               type="file"
               accept="image/png,image/webp"
-              class="block w-full text-sm text-slate-600 file:mr-3 file:rounded-full file:border-0 file:bg-[#020B51] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white"
+              class="block w-full text-sm text-[#5B6180] file:mr-3 file:rounded-full file:border-0 file:bg-[#020B51] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white"
               :disabled="modalSaving || iconUploading"
               @change="onIconSelected"
-            />
+            >
           </div>
           <button
             v-if="modalIcone"
@@ -295,21 +227,154 @@
           >
             Retirer l'icône
           </button>
+          <template v-if="modalMode === 'create'">
+            <label class="mt-4 block text-sm font-semibold text-[#5B6180]">
+              Prestations du métier
+            </label>
+            <p class="mt-1 text-xs text-[#8B8EA3]">
+              Une prestation par ligne — elles seront toutes créées d’un coup.
+            </p>
+            <textarea
+              v-model="modalPrestationsBulk"
+              rows="6"
+              class="mt-2 w-full rounded-[14px] border border-[#E2E5EF] px-4 py-3 text-sm outline-none focus:border-[#020B51]"
+              placeholder="Débouchage évier&#10;Réparation fuite&#10;Installation chauffe-eau"
+            />
+            <p v-if="parsedCreatePrestations.length" class="mt-1 text-xs font-semibold text-[#5B6180]">
+              {{ parsedCreatePrestations.length }} prestation(s) prête(s)
+            </p>
+          </template>
           <p v-if="modalError" class="mt-2 text-sm text-rose-700">{{ modalError }}</p>
           <div class="mt-6 flex justify-end gap-2">
             <button
               type="button"
-              class="rounded-full px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100"
+              class="rounded-full px-4 py-2 text-sm font-semibold text-[#5B6180]"
               @click="closeModal"
             >
               Annuler
             </button>
             <AdminActionButton
               :loading="modalSaving || iconUploading"
-              :disabled="!modalLibelle.trim() || !modalTarif.trim()"
+              :disabled="!modalLibelle.trim()"
               @click="submitModal"
             >
               {{ modalSaving ? 'Enregistrement…' : iconUploading ? 'Upload…' : 'Enregistrer' }}
+            </AdminActionButton>
+          </div>
+        </div>
+      </div>
+
+      <div
+        v-if="prestationsModalOpen"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-[#140C44]/50 p-4 backdrop-blur-md"
+        role="dialog"
+        aria-modal="true"
+        @click.self="closePrestationsModal"
+      >
+        <div class="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-[24px] bg-white shadow-xl">
+          <div class="border-b border-[#EEF0F4] px-6 py-5">
+            <h3 class="text-lg font-bold text-[#020B51]">
+              Prestations
+              <span class="rounded-[10px] bg-[#6B8CFF] px-[0.28em] text-white">{{ prestationsServiceLibelle }}</span>
+            </h3>
+            <p class="mt-1 text-sm text-[#8B8EA3]">
+              Catalogue du métier (sans prix). Les prestataires fixeront ensuite leurs tarifs.
+            </p>
+          </div>
+
+          <div class="flex-1 space-y-4 overflow-y-auto px-6 py-5">
+            <div
+              v-if="prestationsLoadError"
+              class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
+            >
+              {{ prestationsLoadError }}
+            </div>
+            <div
+              v-if="prestationsInfo"
+              class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800"
+            >
+              {{ prestationsInfo }}
+            </div>
+
+            <div>
+              <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-[#8B8EA3]">
+                Catalogue actuel · {{ prestationsItems.length }}
+              </p>
+              <div
+                v-if="prestationsLoading"
+                class="rounded-[14px] border border-[#E2E5EF] px-4 py-8 text-center text-sm text-[#8B8EA3]"
+              >
+                Chargement…
+              </div>
+              <ul
+                v-else-if="prestationsItems.length"
+                class="divide-y divide-[#EEF0F4] overflow-hidden rounded-[14px] border border-[#E2E5EF]"
+              >
+                <li
+                  v-for="item in prestationsItems"
+                  :key="item.id"
+                  class="flex items-center justify-between gap-3 px-4 py-3"
+                >
+                  <div class="min-w-0">
+                    <p class="truncate font-semibold text-[#020B51]">{{ item.libelle }}</p>
+                    <p class="text-[11px] text-[#8B8EA3]">
+                      Ordre {{ item.ordre }}
+                      <span v-if="item.offresCount"> · {{ item.offresCount }} offre(s) prestataire</span>
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    class="shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-[#FFF1F1] disabled:opacity-50"
+                    :disabled="deletingPrestationId === item.id"
+                    @click="deletePrestation(item)"
+                  >
+                    {{ deletingPrestationId === item.id ? '…' : 'Retirer' }}
+                  </button>
+                </li>
+              </ul>
+              <p
+                v-else
+                class="rounded-[14px] border border-dashed border-[#E2E5EF] px-4 py-8 text-center text-sm text-[#8B8EA3]"
+              >
+                Aucune prestation pour ce métier.
+              </p>
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-[#020B51]">
+                Ajouter toutes les prestations
+              </label>
+              <p class="mt-1 text-xs text-[#8B8EA3]">
+                Collez la liste complète : une prestation par ligne. Les doublons déjà présents sont ignorés.
+              </p>
+              <textarea
+                v-model="prestationsBulkText"
+                rows="8"
+                class="mt-2 w-full rounded-[14px] border border-[#E2E5EF] px-4 py-3 text-sm outline-none focus:border-[#020B51]"
+                placeholder="Pose de carrelage mural&#10;Pose de carrelage au sol&#10;Jointoiement et finitions"
+              />
+              <p v-if="parsedBulkPrestations.length" class="mt-1 text-xs font-semibold text-[#5B6180]">
+                {{ parsedBulkPrestations.length }} ligne(s) à ajouter
+              </p>
+              <p v-if="prestationsBulkError" class="mt-2 text-sm text-rose-700">{{ prestationsBulkError }}</p>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 border-t border-[#EEF0F4] px-6 py-4">
+            <button
+              type="button"
+              class="rounded-full px-4 py-2 text-sm font-semibold text-[#5B6180]"
+              :disabled="prestationsSaving"
+              @click="closePrestationsModal"
+            >
+              Fermer
+            </button>
+            <AdminActionButton
+              :loading="prestationsSaving"
+              :disabled="!parsedBulkPrestations.length"
+              @click="submitBulkPrestations"
+            >
+              {{ prestationsSaving ? 'Ajout…' : 'Ajouter toutes' }}
             </AdminActionButton>
           </div>
         </div>
@@ -358,10 +423,19 @@ type ServiceRow = {
   libelle: string
   slug: string
   icone: string | null
-  tarif: number | null
   actif: boolean
   createdAt: string
   prestatairesCount: number
+  prestationsCount?: number
+}
+
+type CatalogueRow = {
+  id: string
+  libelle: string
+  ordre: number
+  actif: boolean
+  createdAt: string
+  offresCount: number
 }
 
 /** L’API Nest enveloppe les réponses dans `{ data: ... }` (ResponseInterceptor). */
@@ -395,11 +469,40 @@ const modalOpen = ref(false)
 const modalMode = ref<'create' | 'edit'>('create')
 const modalServiceId = ref<string | null>(null)
 const modalLibelle = ref('')
-const modalTarif = ref<string>('')
 const modalIcone = ref('')
+const modalPrestationsBulk = ref('')
 const iconUploading = ref(false)
 const modalError = ref('')
 const modalSaving = ref(false)
+
+const prestationsModalOpen = ref(false)
+const prestationsServiceId = ref<string | null>(null)
+const prestationsServiceLibelle = ref('')
+const prestationsItems = ref<CatalogueRow[]>([])
+const prestationsLoading = ref(false)
+const prestationsLoadError = ref('')
+const prestationsInfo = ref('')
+const prestationsBulkText = ref('')
+const prestationsBulkError = ref('')
+const prestationsSaving = ref(false)
+const deletingPrestationId = ref<string | null>(null)
+
+const parsedCreatePrestations = computed(() => parsePrestationsLines(modalPrestationsBulk.value))
+const parsedBulkPrestations = computed(() => parsePrestationsLines(prestationsBulkText.value))
+
+function parsePrestationsLines(raw: string): string[] {
+  const seen = new Set<string>()
+  const out: string[] = []
+  for (const line of raw.split(/\r?\n|;/)) {
+    const label = line.replace(/^\s*[-•*\d.)]+\s*/, '').trim()
+    if (!label) continue
+    const key = label.toLowerCase()
+    if (seen.has(key)) continue
+    seen.add(key)
+    out.push(label)
+  }
+  return out
+}
 
 const stats = computed(() => {
   const list = items.value
@@ -410,11 +513,23 @@ const stats = computed(() => {
   }
 })
 
+const localSearch = ref('')
+
+const filters = computed(() => [
+  { key: 'tous' as const, label: 'Tous', count: stats.value.total },
+  { key: 'actifs' as const, label: 'Actifs', count: stats.value.actifs },
+  { key: 'inactifs' as const, label: 'Inactifs', count: stats.value.inactifs },
+])
+
 const tabRows = computed(() => {
-  const list = items.value
-  if (activeTab.value === 'tous') return list
-  if (activeTab.value === 'actifs') return list.filter((s) => s.actif)
-  return list.filter((s) => !s.actif)
+  let list = items.value
+  if (activeTab.value === 'actifs') list = list.filter((s) => s.actif)
+  else if (activeTab.value === 'inactifs') list = list.filter((s) => !s.actif)
+  const q = localSearch.value.trim().toLowerCase()
+  if (!q) return list
+  return list.filter((s) =>
+    [s.libelle, s.slug].filter(Boolean).some((v) => String(v).toLowerCase().includes(q)),
+  )
 })
 
 const {
@@ -426,7 +541,7 @@ const {
   goToPage,
 } = useAdminListQuery(tabRows)
 
-watch(activeTab, () => {
+watch([activeTab, localSearch], () => {
   page.value = 1
 })
 
@@ -470,32 +585,14 @@ function formatDate(value: string) {
   return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })
 }
 
-function formatMoney(value: number | null | undefined) {
-  if (value == null || Number.isNaN(Number(value))) return '—'
-  return `${new Intl.NumberFormat('fr-FR').format(Number(value))} FCFA`
-}
-
-function parseTarifInput(value: string): number | null {
-  const raw = value.trim()
-  if (!raw) return null
-  const normalized = raw
-    .replace(/\s/g, '')
-    .replace(/\u00a0/g, '')
-    .replace(/\u202f/g, '')
-    .replace(',', '.')
-  const n = Number(normalized)
-  if (!Number.isFinite(n)) return Number.NaN
-  return n
-}
-
 function openCreateModal() {
   actionError.value = ''
   modalError.value = ''
   modalMode.value = 'create'
   modalServiceId.value = null
   modalLibelle.value = ''
-  modalTarif.value = ''
   modalIcone.value = ''
+  modalPrestationsBulk.value = ''
   modalOpen.value = true
 }
 
@@ -505,8 +602,8 @@ function openEditModal(row: ServiceRow) {
   modalMode.value = 'edit'
   modalServiceId.value = row.id
   modalLibelle.value = row.libelle
-  modalTarif.value = row.tarif != null ? String(row.tarif) : ''
   modalIcone.value = row.icone ?? ''
+  modalPrestationsBulk.value = ''
   modalOpen.value = true
 }
 
@@ -516,9 +613,126 @@ function closeModal() {
   modalMode.value = 'create'
   modalServiceId.value = null
   modalLibelle.value = ''
-  modalTarif.value = ''
   modalIcone.value = ''
+  modalPrestationsBulk.value = ''
   modalError.value = ''
+}
+
+function unwrapCatalogueResponse(response: unknown): {
+  items?: CatalogueRow[]
+  created?: number
+  skipped?: number
+} {
+  if (!response || typeof response !== 'object') return {}
+  const r = response as Record<string, unknown>
+  const inner =
+    r.data && typeof r.data === 'object' && !Array.isArray(r.data)
+      ? (r.data as Record<string, unknown>)
+      : r
+  return {
+    items: Array.isArray(inner.items) ? (inner.items as CatalogueRow[]) : undefined,
+    created: typeof inner.created === 'number' ? inner.created : undefined,
+    skipped: typeof inner.skipped === 'number' ? inner.skipped : undefined,
+  }
+}
+
+async function openPrestationsModal(row: ServiceRow) {
+  prestationsServiceId.value = row.id
+  prestationsServiceLibelle.value = row.libelle
+  prestationsBulkText.value = ''
+  prestationsBulkError.value = ''
+  prestationsInfo.value = ''
+  prestationsLoadError.value = ''
+  prestationsModalOpen.value = true
+  await loadCatalogue(row.id)
+}
+
+function closePrestationsModal() {
+  if (prestationsSaving.value) return
+  prestationsModalOpen.value = false
+  prestationsServiceId.value = null
+  prestationsServiceLibelle.value = ''
+  prestationsItems.value = []
+  prestationsBulkText.value = ''
+  prestationsBulkError.value = ''
+  prestationsInfo.value = ''
+  prestationsLoadError.value = ''
+}
+
+async function loadCatalogue(serviceId: string) {
+  prestationsLoading.value = true
+  prestationsLoadError.value = ''
+  try {
+    const response = await fetchAdminApi<unknown>(`/admin/services/${serviceId}/prestations`)
+    const payload = unwrapCatalogueResponse(response)
+    prestationsItems.value = Array.isArray(payload.items) ? payload.items : []
+  } catch (e) {
+    console.error(e)
+    prestationsItems.value = []
+    prestationsLoadError.value = extractApiMessage(e, 'Impossible de charger les prestations.')
+  } finally {
+    prestationsLoading.value = false
+  }
+}
+
+async function submitBulkPrestations() {
+  if (!prestationsServiceId.value || prestationsSaving.value) return
+  const libelles = parsedBulkPrestations.value
+  if (!libelles.length) {
+    prestationsBulkError.value = 'Ajoutez au moins une prestation.'
+    return
+  }
+  prestationsSaving.value = true
+  prestationsBulkError.value = ''
+  prestationsInfo.value = ''
+  try {
+    const response = await fetchAdminApi<unknown>(
+      `/admin/services/${prestationsServiceId.value}/prestations/bulk`,
+      { body: { libelles } },
+      'POST',
+    )
+    const payload = unwrapCatalogueResponse(response)
+    prestationsItems.value = Array.isArray(payload.items) ? payload.items : []
+    prestationsBulkText.value = ''
+    const created = payload.created ?? 0
+    const skipped = payload.skipped ?? 0
+    prestationsInfo.value =
+      created > 0
+        ? `${created} prestation(s) ajoutée(s)${skipped ? ` · ${skipped} doublon(s) ignoré(s)` : ''}.`
+        : skipped
+          ? `Aucune nouvelle prestation (${skipped} déjà présentes).`
+          : 'Aucune prestation ajoutée.'
+    const cur = items.value.find((x) => x.id === prestationsServiceId.value)
+    if (cur) cur.prestationsCount = prestationsItems.value.length
+  } catch (e) {
+    console.error(e)
+    prestationsBulkError.value = extractApiMessage(e, 'Ajout impossible.')
+  } finally {
+    prestationsSaving.value = false
+  }
+}
+
+async function deletePrestation(item: CatalogueRow) {
+  if (!prestationsServiceId.value || deletingPrestationId.value) return
+  const ok = window.confirm(`Retirer « ${item.libelle} » du catalogue ?`)
+  if (!ok) return
+  deletingPrestationId.value = item.id
+  prestationsLoadError.value = ''
+  try {
+    await fetchAdminApi(
+      `/admin/services/${prestationsServiceId.value}/prestations/${item.id}`,
+      undefined,
+      'DELETE',
+    )
+    prestationsItems.value = prestationsItems.value.filter((x) => x.id !== item.id)
+    const cur = items.value.find((x) => x.id === prestationsServiceId.value)
+    if (cur) cur.prestationsCount = prestationsItems.value.length
+  } catch (e) {
+    console.error(e)
+    prestationsLoadError.value = extractApiMessage(e, 'Suppression impossible.')
+  } finally {
+    deletingPrestationId.value = null
+  }
 }
 
 function unwrapUploadUrl(response: unknown): string {
@@ -558,22 +772,19 @@ async function submitModal() {
   const libelle = modalLibelle.value.trim()
   if (!libelle || modalSaving.value) return
   modalError.value = ''
-  const parsedTarif = parseTarifInput(modalTarif.value)
-  if (parsedTarif == null) {
-    modalError.value = 'Tarif requis.'
-    return
-  }
-  if (!Number.isFinite(parsedTarif) || parsedTarif < 0) {
-    modalError.value = 'Tarif invalide.'
-    return
-  }
   modalSaving.value = true
   actionError.value = ''
   try {
     if (modalMode.value === 'create') {
       await fetchAdminApi(
         '/admin/services',
-        { body: { libelle, tarif: parsedTarif, icone: modalIcone.value.trim() || null } },
+        {
+          body: {
+            libelle,
+            icone: modalIcone.value.trim() || null,
+            prestations: parsedCreatePrestations.value,
+          },
+        },
         'POST',
       )
     } else {
@@ -583,7 +794,7 @@ async function submitModal() {
       }
       await fetchAdminApi(
         `/admin/services/${modalServiceId.value}`,
-        { body: { libelle, tarif: parsedTarif, icone: modalIcone.value.trim() || null } },
+        { body: { libelle, icone: modalIcone.value.trim() || null } },
         'PATCH',
       )
     }
@@ -591,8 +802,8 @@ async function submitModal() {
     modalMode.value = 'create'
     modalServiceId.value = null
     modalLibelle.value = ''
-    modalTarif.value = ''
     modalIcone.value = ''
+    modalPrestationsBulk.value = ''
     modalError.value = ''
     await loadServices()
   } catch (e) {
