@@ -5,6 +5,7 @@ const mainCss = fileURLToPath(new URL('./assets/css/main.css', import.meta.url))
 const motionCss = fileURLToPath(new URL('./assets/css/motion.css', import.meta.url))
 
 export default defineNuxtConfig({
+  compatibilityDate: '2026-12-08',
   ssr: true, // IMPORTANT pour SEO
 
   app: {
@@ -16,23 +17,33 @@ export default defineNuxtConfig({
         { name: 'description', content: 'Plateforme de mise en relation particulier et prestataires' }
       ],
       link: [
-        { rel: 'icon', href: '/favicon.ico?v=2', sizes: 'any' },
         {
           rel: 'icon',
           type: 'image/png',
           sizes: '32x32',
-          href: '/favicon-32x32.v2.png',
+          href: '/pwa/favicon-32.png?v=4',
         },
         {
           rel: 'icon',
           type: 'image/png',
-          sizes: '512x512',
-          href: '/images/logo/mille-services-favicon.png?v=2',
+          sizes: '48x48',
+          href: '/pwa/favicon-48.png?v=4',
+        },
+        {
+          rel: 'icon',
+          type: 'image/png',
+          sizes: '192x192',
+          href: '/pwa/icon-192.png?v=4',
+        },
+        {
+          rel: 'shortcut icon',
+          type: 'image/png',
+          href: '/pwa/favicon-32.png?v=4',
         },
         {
           rel: 'apple-touch-icon',
           sizes: '180x180',
-          href: '/images/logo/favicon-apple-180.png?v=2',
+          href: '/pwa/apple-touch-icon.png?v=4',
         },
         {
           rel: 'stylesheet',
@@ -55,15 +66,15 @@ export default defineNuxtConfig({
      *   NUXT_API_BACKEND=https://votre-api.onrender.com
      */
     apiBackend:
-      //  'http://127.0.0.1:3001',
-      'https://milleservice-backend-aacp.onrender.com',
+      'http://127.0.0.1:3001',
+    // 'https://milleservice-backend-aacp.onrender.com',
     public: {
       /** Canonique ; l’API autorise aussi https://www.mille-services.com (CORS). */
       siteUrl: 'https://mille-services.com',
       /** Appels directs du navigateur vers l’API Nest (CORS : origines du backoffice sur le backend). */
       apiBase:
-        //  'http://127.0.0.1:3001',
-        'https://milleservice-backend-aacp.onrender.com',
+        'http://127.0.0.1:3001',
+      //'https://milleservice-backend-aacp.onrender.com',
       /** APK Android pour les testeurs (déposer le fichier dans public/downloads/). */
       apkDownloadUrl:
         process.env.NUXT_PUBLIC_APK_DOWNLOAD_URL || '/downloads/milleservices.apk',
@@ -82,6 +93,22 @@ export default defineNuxtConfig({
   routeRules: {
     '/admin/**': { ssr: false, prerender: false },
     '/espace-entreprise/**': { ssr: false, prerender: false },
+    '/espace-superviseur': { ssr: false, prerender: false },
+    '/espace-superviseur/**': { ssr: false, prerender: false },
+    /** Service worker PWA superviseur (fichier public, headers corrects). */
+    '/espace-superviseur/sw.js': {
+      headers: {
+        'Content-Type': 'application/javascript; charset=utf-8',
+        'Cache-Control': 'no-cache',
+        'Service-Worker-Allowed': '/espace-superviseur/',
+      },
+    },
+    '/pwa/espace-superviseur.webmanifest': {
+      headers: {
+        'Content-Type': 'application/manifest+json',
+        'Cache-Control': 'no-cache',
+      },
+    },
   },
 
   nitro: {

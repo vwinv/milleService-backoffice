@@ -318,6 +318,79 @@
         </div>
       </section>
 
+      <!-- Contrat -->
+      <section v-else-if="activeTab === 'contrat'" class="space-y-4">
+        <div
+          v-if="!detail.contrat?.contratUrl"
+          class="admin-table-card px-5 py-10 text-center text-sm text-[#8B8EA3]"
+        >
+          Aucun contrat disponible pour cette entreprise.
+        </div>
+        <template v-else>
+          <section class="admin-table-card p-5 sm:p-6">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 class="text-lg font-bold text-[#020B51]">Contrat de souscription</h2>
+                <p class="mt-1 text-sm text-[#5B6180]">
+                  Dossier
+                  <span class="font-semibold text-[#020B51]">{{ detail.contrat.reference }}</span>
+                  · {{ contratStatutLabel(detail.contrat.statut) }}
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  class="rounded-full border border-[#020B51] bg-white px-4 py-2.5 text-sm font-semibold text-[#020B51]"
+                  @click="openContratPreview"
+                >
+                  Ouvrir le contrat
+                </button>
+                <NuxtLink
+                  v-if="detail.contrat.souscriptionId"
+                  :to="`/admin/souscriptions-entreprises/${detail.contrat.souscriptionId}`"
+                  class="rounded-full bg-[#020B51] px-4 py-2.5 text-sm font-semibold text-white"
+                >
+                  Voir la souscription
+                </NuxtLink>
+              </div>
+            </div>
+
+            <dl class="mt-5 grid gap-3 text-sm sm:grid-cols-2">
+              <div class="rounded-[16px] bg-[#F7F8FC] px-4 py-3">
+                <dt class="text-[#8B8EA3]">Envoyé le</dt>
+                <dd class="mt-1 font-semibold text-[#020B51]">
+                  {{ detail.contrat.contratEnvoyeAt ? formatLongDate(detail.contrat.contratEnvoyeAt) : '—' }}
+                </dd>
+              </div>
+              <div class="rounded-[16px] bg-[#F7F8FC] px-4 py-3">
+                <dt class="text-[#8B8EA3]">Signé le</dt>
+                <dd class="mt-1 font-semibold text-[#020B51]">
+                  {{ detail.contrat.contratSigneAt ? formatLongDate(detail.contrat.contratSigneAt) : '—' }}
+                </dd>
+              </div>
+              <div class="rounded-[16px] bg-[#F7F8FC] px-4 py-3 sm:col-span-2">
+                <dt class="text-[#8B8EA3]">Signataire</dt>
+                <dd class="mt-1 font-semibold text-[#020B51]">
+                  {{ detail.contrat.signatureNom || detail.representant || '—' }}
+                </dd>
+              </div>
+            </dl>
+
+            <div
+              v-if="detail.contrat.signatureUrl"
+              class="mt-5 rounded-[16px] border border-[#E8EBF5] bg-white p-4"
+            >
+              <p class="text-xs font-semibold uppercase tracking-wide text-[#8B8EA3]">Signature</p>
+              <img
+                :src="detail.contrat.signatureUrl"
+                alt="Signature"
+                class="mt-2 max-h-28 object-contain"
+              >
+            </div>
+          </section>
+        </template>
+      </section>
+
       <!-- Historique -->
       <section v-else class="admin-table-card p-5 sm:p-6">
         <h2 class="text-lg font-bold text-[#020B51]">Historique</h2>
@@ -337,6 +410,59 @@
         </ul>
       </section>
     </template>
+
+    <Teleport to="body">
+      <div
+        v-if="isContratPreviewOpen"
+        class="fixed inset-0 z-[10050] flex items-center justify-center bg-[#140C44]/50 px-2 py-6 backdrop-blur-md sm:px-4"
+        @click.self="closeContratPreview"
+      >
+        <div class="flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#EEF0F6] px-4 py-3">
+            <h4 class="min-w-0 flex-1 truncate text-sm font-semibold text-[#020B51]">
+              Contrat — {{ detail?.contrat?.reference || detail?.nom || 'PDF' }}
+            </h4>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                class="rounded-full border border-[#020B51] px-3 py-1.5 text-sm font-semibold text-[#020B51] transition hover:bg-[#F7F8FC] disabled:opacity-50"
+                :disabled="!contratPreviewUrl || contratPreviewLoading"
+                @click="downloadContrat"
+              >
+                Télécharger
+              </button>
+              <button
+                type="button"
+                class="rounded-full border border-[#E2E5EF] px-3 py-1.5 text-sm font-semibold text-[#5B6180] transition hover:bg-[#F7F8FC]"
+                @click="closeContratPreview"
+              >
+                Fermer
+              </button>
+            </div>
+          </div>
+          <div class="min-h-[50vh] flex-1 overflow-auto bg-[#F7F8FC]">
+            <div
+              v-if="contratPreviewLoading"
+              class="flex min-h-[50vh] items-center justify-center text-sm text-[#5B6180]"
+            >
+              Chargement du contrat…
+            </div>
+            <p
+              v-else-if="contratPreviewError"
+              class="px-4 py-10 text-center text-sm text-[#C81E1E]"
+            >
+              {{ contratPreviewError }}
+            </p>
+            <iframe
+              v-else-if="contratPreviewUrl"
+              :src="contratPreviewUrl"
+              class="h-[min(85vh,800px)] min-h-[min(85vh,800px)] w-full border-0 bg-white"
+              title="Aperçu du contrat"
+            />
+          </div>
+        </div>
+      </div>
+    </Teleport>
 
     <div
       v-if="editOpen && detail"
@@ -431,9 +557,19 @@ type Detail = {
   stats: { demandes: number; terminees: number; sites: number; factures: number }
   finances: { totalFacture: number; montantPaye: number; resteAPayer: number }
   historique: Array<{ at: string; label: string; type: string }>
+  contrat?: {
+    souscriptionId: string
+    reference: string
+    statut: string
+    contratUrl: string | null
+    contratEnvoyeAt: string | null
+    contratSigneAt: string | null
+    signatureNom: string | null
+    signatureUrl: string | null
+  } | null
 }
 
-type TabKey = 'fiche' | 'demandes' | 'factures' | 'historique'
+type TabKey = 'fiche' | 'demandes' | 'factures' | 'contrat' | 'historique'
 
 const detail = ref<Detail | null>(null)
 const loading = ref(true)
@@ -453,6 +589,13 @@ const editForm = reactive({
   fonction: '',
 })
 
+const isContratPreviewOpen = ref(false)
+const contratPreviewLoading = ref(false)
+const contratPreviewError = ref('')
+const contratPreviewUrl = ref('')
+const contratPreviewObjectUrl = ref<string | null>(null)
+const contratPreviewBytes = ref<ArrayBuffer | null>(null)
+
 const tabs = computed(() => [
   { key: 'fiche' as const, label: 'Fiche', count: null as number | null },
   { key: 'demandes' as const, label: 'Demandes', count: detail.value?.stats.demandes ?? 0 },
@@ -461,6 +604,7 @@ const tabs = computed(() => [
     label: 'Factures et paiements',
     count: detail.value?.stats.factures ?? 0,
   },
+  { key: 'contrat' as const, label: 'Contrat', count: null },
   { key: 'historique' as const, label: 'Historique', count: null },
 ])
 
@@ -610,14 +754,96 @@ function formatDateTime(value: string) {
   })
 }
 
+function contratStatutLabel(statut: string) {
+  switch (statut) {
+    case 'CONTRAT_ENVOYE':
+      return 'Contrat à signer'
+    case 'CONTRAT_SIGNE':
+      return 'Contrat signé'
+    case 'ACTIVE':
+      return 'Espace actif'
+    case 'ACCEPTEE':
+      return 'Accepté'
+    default:
+      return statut || '—'
+  }
+}
+
+async function openContratPreview() {
+  const rawUrl = (detail.value?.contrat?.contratUrl || '').trim()
+  contratPreviewError.value = ''
+  contratPreviewLoading.value = true
+  isContratPreviewOpen.value = true
+  if (contratPreviewObjectUrl.value) {
+    URL.revokeObjectURL(contratPreviewObjectUrl.value)
+    contratPreviewObjectUrl.value = null
+  }
+  contratPreviewBytes.value = null
+  contratPreviewUrl.value = ''
+  if (!rawUrl) {
+    contratPreviewError.value = 'Contrat introuvable.'
+    contratPreviewLoading.value = false
+    return
+  }
+  try {
+    if (!import.meta.client) return
+    const proxyUrl = `/api/document-preview?url=${encodeURIComponent(rawUrl)}`
+    const res = await fetch(proxyUrl, { credentials: 'same-origin' })
+    if (!res.ok) throw new Error(`Proxy ${res.status}`)
+    const ab = await res.arrayBuffer()
+    if (ab.byteLength === 0) throw new Error('Fichier vide')
+    contratPreviewBytes.value = ab
+    const blob = new Blob([ab], { type: 'application/pdf' })
+    const objectUrl = URL.createObjectURL(blob)
+    contratPreviewObjectUrl.value = objectUrl
+    contratPreviewUrl.value = objectUrl
+  } catch {
+    contratPreviewError.value = 'Impossible d’afficher le contrat.'
+  } finally {
+    contratPreviewLoading.value = false
+  }
+}
+
+function closeContratPreview() {
+  isContratPreviewOpen.value = false
+  contratPreviewLoading.value = false
+  contratPreviewError.value = ''
+  if (contratPreviewObjectUrl.value) {
+    URL.revokeObjectURL(contratPreviewObjectUrl.value)
+    contratPreviewObjectUrl.value = null
+  }
+  contratPreviewUrl.value = ''
+  contratPreviewBytes.value = null
+}
+
+function downloadContrat() {
+  if (!import.meta.client || !contratPreviewBytes.value) return
+  const name = `contrat-${detail.value?.contrat?.reference || detail.value?.slug || 'entreprise'}.pdf`
+  const blob = new Blob([contratPreviewBytes.value], { type: 'application/pdf' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  a.rel = 'noopener'
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  URL.revokeObjectURL(url)
+}
+
 watch(
   () => route.params.id,
   () => {
+    closeContratPreview()
     void load()
   },
 )
 
 onMounted(load)
+
+onBeforeUnmount(() => {
+  closeContratPreview()
+})
 
 useHead({
   title: computed(() => (detail.value ? detail.value.nom : 'Détail entreprise')),

@@ -67,6 +67,7 @@
               <th>Date d'ajout</th>
               <th>Métier</th>
               <th>Icône</th>
+              <th>Cible</th>
               <th>Prestations</th>
               <th>Statut</th>
               <th class="admin-table-action">Actions</th>
@@ -74,10 +75,10 @@
           </thead>
           <tbody>
             <tr v-if="loading" class="admin-table-empty">
-              <td colspan="6" class="px-5 py-10 text-center text-[#8B8EA3]">Chargement…</td>
+              <td colspan="7" class="px-5 py-10 text-center text-[#8B8EA3]">Chargement…</td>
             </tr>
             <tr v-else-if="!pageItems.length" class="admin-table-empty">
-              <td colspan="6" class="px-5 py-10 text-center text-[#8B8EA3]">
+              <td colspan="7" class="px-5 py-10 text-center text-[#8B8EA3]">
                 <template v-if="items.length && !listTotal">
                   Aucun résultat pour cette recherche ou ce filtre.
                 </template>
@@ -97,6 +98,14 @@
                   class="h-8 w-8 object-contain"
                 />
                 <span v-else class="text-[#8B8EA3]">—</span>
+              </td>
+              <td>
+                <span
+                  class="inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold"
+                  :class="audienceBadgeClass(row.audience)"
+                >
+                  {{ audienceLabel(row.audience) }}
+                </span>
               </td>
               <td>
                 <button
@@ -193,6 +202,18 @@
             placeholder="Ex. Plomberie"
             @keydown.enter.prevent="submitModal"
           >
+          <label class="mt-4 block text-sm font-semibold text-[#5B6180]">Cible</label>
+          <p class="mt-1 text-xs leading-relaxed text-[#8B8EA3]">
+            Définit si le métier est visible pour les particuliers, les entreprises, ou les deux.
+          </p>
+          <select
+            v-model="modalAudience"
+            class="mt-2 h-11 w-full rounded-[14px] border border-[#E2E5EF] px-4 text-sm outline-none focus:border-[#020B51]"
+          >
+            <option value="DOMESTIQUE">Domestique (particuliers)</option>
+            <option value="PROFESSIONNEL">Professionnel (entreprises)</option>
+            <option value="LES_DEUX">Domestique et professionnel</option>
+          </select>
           <label class="mt-4 block text-sm font-semibold text-[#5B6180]">Icône</label>
           <p class="mt-1 text-xs leading-relaxed text-[#8B8EA3]">
             PNG à fond transparent. Couleur à respecter :
@@ -418,11 +439,14 @@
 <script setup lang="ts">
 const { fetchAdminApi } = useAdminFetch()
 
+type ServiceAudience = 'DOMESTIQUE' | 'PROFESSIONNEL' | 'LES_DEUX'
+
 type ServiceRow = {
   id: string
   libelle: string
   slug: string
   icone: string | null
+  audience?: ServiceAudience | string
   actif: boolean
   createdAt: string
   prestatairesCount: number
@@ -456,7 +480,7 @@ const items = ref<ServiceRow[]>([])
 const loading = ref(true)
 const loadError = ref('')
 const actionError = ref('')
-const activeTab = ref<'tous' | 'actifs' | 'inactifs'>('tous')
+const activeTab = ref<'tous' | 'actifs' | 'inactifs' | 'domestique' | 'pro' | 'lesdeux'>('tous')
 
 const togglingId = ref<string | null>(null)
 const deactivatingId = ref<string | null>(null)
@@ -469,6 +493,7 @@ const modalOpen = ref(false)
 const modalMode = ref<'create' | 'edit'>('create')
 const modalServiceId = ref<string | null>(null)
 const modalLibelle = ref('')
+const modalAudience = ref<ServiceAudience>('LES_DEUX')
 const modalIcone = ref('')
 const modalPrestationsBulk = ref('')
 const iconUploading = ref(false)
@@ -510,6 +535,9 @@ const stats = computed(() => {
     total: list.length,
     actifs: list.filter((s) => s.actif).length,
     inactifs: list.filter((s) => !s.actif).length,
+    domestique: list.filter((s) => s.audience === 'DOMESTIQUE').length,
+    pro: list.filter((s) => s.audience === 'PROFESSIONNEL').length,
+    lesdeux: list.filter((s) => !s.audience || s.audience === 'LES_DEUX').length,
   }
 })
 
@@ -519,18 +547,51 @@ const filters = computed(() => [
   { key: 'tous' as const, label: 'Tous', count: stats.value.total },
   { key: 'actifs' as const, label: 'Actifs', count: stats.value.actifs },
   { key: 'inactifs' as const, label: 'Inactifs', count: stats.value.inactifs },
+  { key: 'domestique' as const, label: 'Domestique', count: stats.value.domestique },
+  { key: 'pro' as const, label: 'Pro', count: stats.value.pro },
+  { key: 'lesdeux' as const, label: 'Les deux', count: stats.value.lesdeux },
 ])
 
 const tabRows = computed(() => {
   let list = items.value
   if (activeTab.value === 'actifs') list = list.filter((s) => s.actif)
   else if (activeTab.value === 'inactifs') list = list.filter((s) => !s.actif)
+  else if (activeTab.value === 'domestique') list = list.filter((s) => s.audience === 'DOMESTIQUE')
+  else if (activeTab.value === 'pro') list = list.filter((s) => s.audience === 'PROFESSIONNEL')
+  else if (activeTab.value === 'lesdeux') {
+    list = list.filter((s) => !s.audience || s.audience === 'LES_DEUX')
+  }
   const q = localSearch.value.trim().toLowerCase()
   if (!q) return list
   return list.filter((s) =>
-    [s.libelle, s.slug].filter(Boolean).some((v) => String(v).toLowerCase().includes(q)),
+    [s.libelle, s.slug, audienceLabel(s.audience)]
+      .filter(Boolean)
+      .some((v) => String(v).toLowerCase().includes(q)),
   )
 })
+
+function audienceLabel(audience?: string | null) {
+  switch (audience) {
+    case 'DOMESTIQUE':
+      return 'Domestique'
+    case 'PROFESSIONNEL':
+      return 'Professionnel'
+    case 'LES_DEUX':
+    default:
+      return 'Les deux'
+  }
+}
+
+function audienceBadgeClass(audience?: string | null) {
+  switch (audience) {
+    case 'DOMESTIQUE':
+      return 'bg-[#E8EEFF] text-[#2F6BFF]'
+    case 'PROFESSIONNEL':
+      return 'bg-[#FFF3CD] text-[#9A6B00]'
+    default:
+      return 'bg-[#E7F7EE] text-[#127A45]'
+  }
+}
 
 const {
   page,
@@ -591,6 +652,7 @@ function openCreateModal() {
   modalMode.value = 'create'
   modalServiceId.value = null
   modalLibelle.value = ''
+  modalAudience.value = 'LES_DEUX'
   modalIcone.value = ''
   modalPrestationsBulk.value = ''
   modalOpen.value = true
@@ -602,6 +664,10 @@ function openEditModal(row: ServiceRow) {
   modalMode.value = 'edit'
   modalServiceId.value = row.id
   modalLibelle.value = row.libelle
+  modalAudience.value =
+    row.audience === 'DOMESTIQUE' || row.audience === 'PROFESSIONNEL'
+      ? row.audience
+      : 'LES_DEUX'
   modalIcone.value = row.icone ?? ''
   modalPrestationsBulk.value = ''
   modalOpen.value = true
@@ -613,6 +679,7 @@ function closeModal() {
   modalMode.value = 'create'
   modalServiceId.value = null
   modalLibelle.value = ''
+  modalAudience.value = 'LES_DEUX'
   modalIcone.value = ''
   modalPrestationsBulk.value = ''
   modalError.value = ''
@@ -781,6 +848,7 @@ async function submitModal() {
         {
           body: {
             libelle,
+            audience: modalAudience.value,
             icone: modalIcone.value.trim() || null,
             prestations: parsedCreatePrestations.value,
           },
@@ -794,7 +862,13 @@ async function submitModal() {
       }
       await fetchAdminApi(
         `/admin/services/${modalServiceId.value}`,
-        { body: { libelle, icone: modalIcone.value.trim() || null } },
+        {
+          body: {
+            libelle,
+            audience: modalAudience.value,
+            icone: modalIcone.value.trim() || null,
+          },
+        },
         'PATCH',
       )
     }
@@ -802,6 +876,7 @@ async function submitModal() {
     modalMode.value = 'create'
     modalServiceId.value = null
     modalLibelle.value = ''
+    modalAudience.value = 'LES_DEUX'
     modalIcone.value = ''
     modalPrestationsBulk.value = ''
     modalError.value = ''

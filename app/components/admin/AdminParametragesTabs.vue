@@ -5,6 +5,7 @@ const tabs = [
   { to: '/admin/parametrages/versions', label: 'Versions app', exact: false },
   { to: '/admin/parametrages/taux-change', label: 'Taux de change', exact: false },
   { to: '/admin/parametrages/commission', label: 'Commission', exact: false },
+  { to: '/admin/parametrages/legal', label: 'Légal Mille Services', exact: false },
   { to: '/admin/parametrages/testeurs', label: 'Testeurs', exact: false },
 ]
 

@@ -111,7 +111,6 @@
               <th>Prestataire</th>
               <th>Téléphone</th>
               <th>Métier</th>
-              <th>Points</th>
               <th>Vérification</th>
               <th>Statut</th>
               <th class="admin-table-action">Voir</th>
@@ -119,10 +118,10 @@
           </thead>
           <tbody>
             <tr v-if="loading" class="admin-table-empty">
-              <td colspan="7" class="px-5 py-10 text-center text-[#8B8EA3]">Chargement…</td>
+              <td colspan="6" class="px-5 py-10 text-center text-[#8B8EA3]">Chargement…</td>
             </tr>
             <tr v-else-if="!pageItems.length" class="admin-table-empty">
-              <td colspan="7" class="px-5 py-10 text-center text-[#8B8EA3]">
+              <td colspan="6" class="px-5 py-10 text-center text-[#8B8EA3]">
                 Aucun prestataire pour ce filtre ou cette recherche.
               </td>
             </tr>
@@ -157,7 +156,6 @@
                 <p class="font-semibold text-[#020B51]">{{ p.metier }}</p>
                 <p class="text-xs text-[#8B8EA3]">Docs {{ p.documentsValides }}/{{ p.documentsTotal }}</p>
               </td>
-              <td class="font-semibold text-[#020B51]">{{ formatInt(p.points ?? 0) }}</td>
               <td>
                 <span
                   class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold"

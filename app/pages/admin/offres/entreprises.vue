@@ -748,6 +748,10 @@ onMounted(() => {
   void load()
 })
 
+definePageMeta({
+  name: 'admin-offres-entreprises',
+})
+
 useHead({
   title: 'Offres entreprises',
 })

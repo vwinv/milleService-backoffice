@@ -66,14 +66,6 @@
             {{ p.actif ? 'Actif' : 'Inactif' }}
           </span>
           <button
-            type="button"
-            class="rounded-full border border-[#020B51] bg-white px-4 py-2.5 text-sm font-semibold text-[#020B51] disabled:opacity-40"
-            :disabled="(p.points ?? 0) < 1 || giftSaving"
-            @click="openGiftModal"
-          >
-            Distribuer un cadeau
-          </button>
-          <button
             v-if="p.actif"
             type="button"
             class="rounded-full bg-[#5B6B8C] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
@@ -172,10 +164,10 @@
           <section class="rounded-[24px] bg-[#020B51] p-5 text-white sm:p-6">
             <p class="text-sm font-semibold text-[#C9CFF0]">Activité</p>
             <div class="mt-4">
-              <p class="text-xl font-bold">{{ formatInt(p.points ?? 0) }} points</p>
-              <p class="mt-1 text-sm text-[#C9CFF0]">
-                Code parrainage · {{ p.codeParrainage || '—' }}
+              <p class="text-sm text-[#C9CFF0]">
+                Code parrainage
               </p>
+              <p class="mt-1 text-xl font-bold">{{ p.codeParrainage || '—' }}</p>
             </div>
             <div class="mt-5 flex items-center justify-between text-sm">
               <span class="text-[#C9CFF0]">Note moyenne</span>
@@ -687,57 +679,6 @@
       </div>
     </Teleport>
 
-    <div
-      v-if="giftModalOpen && p"
-      class="fixed inset-0 z-[90] flex items-center justify-center bg-black/40 p-4"
-      @click.self="giftModalOpen = false"
-    >
-      <form class="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl" @submit.prevent="submitGift">
-        <h3 class="text-lg font-semibold text-slate-800">
-          Cadeau pour {{ p.nom }}
-        </h3>
-        <p class="mt-1 text-sm text-slate-500">{{ p.points ?? 0 }} points disponibles</p>
-        <label class="mt-4 block text-sm font-medium text-slate-700">
-          Cadeau
-          <input
-            v-model="giftLabel"
-            type="text"
-            required
-            minlength="2"
-            class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2"
-            placeholder="Bon d'achat, lot..."
-          />
-        </label>
-        <label class="mt-3 block text-sm font-medium text-slate-700">
-          Points à retirer
-          <input
-            v-model.number="giftPoints"
-            type="number"
-            min="1"
-            :max="p.points ?? 1"
-            required
-            class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2"
-          />
-        </label>
-        <p v-if="giftError" class="mt-3 text-sm text-rose-600">{{ giftError }}</p>
-        <div class="mt-5 flex justify-end gap-2">
-          <button
-            type="button"
-            class="rounded-full px-4 py-2 text-sm font-semibold text-slate-600"
-            @click="giftModalOpen = false"
-          >
-            Annuler
-          </button>
-          <button
-            type="submit"
-            class="rounded-full bg-[#020B51] px-4 py-2 text-sm font-semibold text-white disabled:opacity-40"
-            :disabled="giftSaving"
-          >
-            Enregistrer
-          </button>
-        </div>
-      </form>
-    </div>
   </div>
 </template>
 
@@ -868,38 +809,6 @@ const contactRows = computed(() => {
 
 const actifToggleError = ref('')
 const prestataireToggleLoading = ref(false)
-
-const giftModalOpen = ref(false)
-const giftLabel = ref('')
-const giftPoints = ref(1)
-const giftError = ref('')
-const giftSaving = ref(false)
-
-function openGiftModal() {
-  giftLabel.value = ''
-  giftPoints.value = 1
-  giftError.value = ''
-  giftModalOpen.value = true
-}
-
-async function submitGift() {
-  if (!p.value || giftSaving.value) return
-  giftSaving.value = true
-  giftError.value = ''
-  try {
-    await fetchAdminApi(
-      `/admin/prestataires/${p.value.id}/cadeaux`,
-      { body: { libelle: giftLabel.value.trim(), points: giftPoints.value } },
-      'POST',
-    )
-    giftModalOpen.value = false
-    await loadDetail()
-  } catch (error) {
-    giftError.value = extractApiMessage(error) || 'Le cadeau n’a pas pu être enregistré.'
-  } finally {
-    giftSaving.value = false
-  }
-}
 
 const validatingDocumentId = ref<string | null>(null)
 const deletingDocumentId = ref<string | null>(null)

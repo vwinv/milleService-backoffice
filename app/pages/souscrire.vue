@@ -285,8 +285,26 @@
                     placeholder="+221 77 000 00 00"
                   >
                 </label>
+                <label class="block">
+                  <span class="mb-1.5 block text-xs font-semibold text-[#8B8EA3]">NINEA</span>
+                  <input
+                    v-model="form.nineaNumero"
+                    type="text"
+                    class="h-[52px] w-full rounded-[14px] border border-slate-200 bg-[#F8F9FC] px-4 text-sm text-[#020B51] outline-none ring-[#4478FF]/30 focus:ring-2"
+                    placeholder="Numéro NINEA"
+                  >
+                </label>
+                <label class="block">
+                  <span class="mb-1.5 block text-xs font-semibold text-[#8B8EA3]">RCCM</span>
+                  <input
+                    v-model="form.rccmNumero"
+                    type="text"
+                    class="h-[52px] w-full rounded-[14px] border border-slate-200 bg-[#F8F9FC] px-4 text-sm text-[#020B51] outline-none ring-[#4478FF]/30 focus:ring-2"
+                    placeholder="Numéro RCCM"
+                  >
+                </label>
                 <label class="block sm:col-span-2">
-                  <span class="mb-1.5 block text-xs font-semibold text-[#8B8EA3]">Adresse de l'entreprise</span>
+                  <span class="mb-1.5 block text-xs font-semibold text-[#8B8EA3]">Siège social</span>
                   <input
                     v-model="form.adresse"
                     type="text"
@@ -318,7 +336,95 @@
                 <button
                   type="button"
                   class="inline-flex items-center gap-2 rounded-full bg-[#020B51] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#4478FF]"
-                  @click="goRecap"
+                  @click="goDocuments"
+                >
+                  Continuer vers les documents
+                  <span
+                    class="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/60"
+                    aria-hidden="true"
+                  >
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Step 3: documents PDF -->
+            <div v-else-if="step === 3">
+              <h2 class="text-[1.65rem] font-extrabold tracking-tight text-[#020B51] sm:text-[1.75rem]">
+                Documents du dossier
+              </h2>
+              <p class="mt-1.5 text-sm text-[#8B8EA3]">
+                Joignez les 4 pièces en PDF (10 Mo max chacune). Elles seront étudiées avec votre demande.
+              </p>
+
+              <ul class="mt-6 space-y-3">
+                <li
+                  v-for="doc in DOC_SPECS"
+                  :key="doc.key"
+                  class="rounded-[18px] border border-[#E8EBF5] bg-[#F8F9FC] p-4"
+                >
+                  <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div class="min-w-0">
+                      <p class="text-sm font-bold text-[#020B51]">{{ doc.label }}</p>
+                      <p class="mt-0.5 text-xs text-[#8B8EA3]">{{ doc.hint }}</p>
+                      <p
+                        v-if="documents[doc.key].fileName"
+                        class="mt-2 truncate text-xs font-semibold text-[#1E7A4A]"
+                      >
+                        {{ documents[doc.key].fileName }}
+                      </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <label
+                        class="inline-flex cursor-pointer items-center justify-center rounded-full bg-[#020B51] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#4478FF]"
+                        :class="uploadingKey === doc.key ? 'opacity-60' : ''"
+                      >
+                        {{
+                          uploadingKey === doc.key
+                            ? 'Envoi…'
+                            : documents[doc.key].url
+                              ? 'Remplacer'
+                              : 'Ajouter PDF'
+                        }}
+                        <input
+                          type="file"
+                          accept="application/pdf,.pdf"
+                          class="hidden"
+                          :disabled="!!uploadingKey"
+                          @change="onDocumentSelected(doc.key, $event)"
+                        >
+                      </label>
+                      <button
+                        v-if="documents[doc.key].url"
+                        type="button"
+                        class="rounded-full border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-600"
+                        @click="clearDocument(doc.key)"
+                      >
+                        Retirer
+                      </button>
+                    </div>
+                  </div>
+                </li>
+              </ul>
+
+              <p v-if="formError" class="mt-3 text-sm font-medium text-red-600">{{ formError }}</p>
+
+              <div class="mt-8 flex flex-wrap items-center justify-between gap-3">
+                <button
+                  type="button"
+                  class="inline-flex items-center justify-center rounded-full border border-[#020B51] px-6 py-3 text-sm font-semibold text-[#020B51] transition hover:bg-[#020B51]/5"
+                  @click="goToStep(2)"
+                >
+                  Retour
+                </button>
+                <button
+                  type="button"
+                  class="inline-flex items-center gap-2 rounded-full bg-[#020B51] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#4478FF]"
+                  :disabled="!!uploadingKey"
+                  @click="goRecapFromDocs"
                 >
                   Voir le récapitulatif
                   <span
@@ -333,8 +439,8 @@
               </div>
             </div>
 
-            <!-- Step 3: récap -->
-            <div v-else-if="step === 3">
+            <!-- Step 4: récap -->
+            <div v-else-if="step === 4">
               <h2 class="text-[1.65rem] font-extrabold tracking-tight text-[#020B51] sm:text-[1.75rem]">
                 Vérifiez vos informations
               </h2>
@@ -376,7 +482,7 @@
                 <button
                   type="button"
                   class="inline-flex items-center justify-center rounded-full border border-[#020B51] px-6 py-3 text-sm font-semibold text-[#020B51] transition hover:bg-[#020B51]/5"
-                  @click="goToStep(2)"
+                  @click="goToStep(3)"
                 >
                   Modifier
                 </button>
@@ -400,7 +506,7 @@
               </div>
             </div>
 
-            <!-- Step 4: confirmation -->
+            <!-- Step 5: confirmation -->
             <div v-else class="px-1 py-2 text-center sm:px-4">
               <span
                 class="mx-auto flex h-[84px] w-[84px] items-center justify-center rounded-full bg-[#E3F6EA] text-[#1E7A4A]"
@@ -411,31 +517,40 @@
                 </svg>
               </span>
               <h2 class="mt-5 text-[1.75rem] font-extrabold tracking-tight text-[#020B51] sm:text-[1.9rem]">
-                Demande reçue, merci&nbsp;!
+                Dossier reçu, merci&nbsp;!
               </h2>
               <p class="mx-auto mt-2 max-w-[520px] text-[15px] leading-relaxed text-[#8B8EA3]">
-                Notre équipe étudie votre demande pour l'offre
+                Notre équipe étudie votre dossier pour l'offre
                 <b class="text-[#020B51]">{{ selectedOffre?.name }}</b>
-                et vous contacte sous 48 h ouvrées. Une confirmation a été envoyée à
+                sous 48 h ouvrées. Le mot de passe de suivi a été envoyé à
                 {{ form.email || 'votre adresse e-mail' }}.
               </p>
 
               <div
                 v-if="confirmationRef"
-                class="mx-auto mt-6 max-w-md rounded-2xl border border-[#DDE3FF] bg-[#F5F7FF] px-5 py-4"
+                class="mx-auto mt-6 max-w-md rounded-2xl border border-[#DDE3FF] bg-[#F5F7FF] px-5 py-4 text-left"
               >
                 <p class="text-xs font-semibold uppercase tracking-wide text-[#8B8EA3]">
-                  Référence de suivi
+                  Numéro de dossier
                 </p>
                 <p class="mt-1 text-xl font-extrabold tracking-wide text-[#020B51]">
                   {{ confirmationRef }}
+                </p>
+                <p class="mt-3 text-xs leading-relaxed text-[#8B8EA3]">
+                  Utilisez ce numéro avec le mot de passe reçu par e-mail pour suivre votre dossier.
                 </p>
               </div>
 
               <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
                 <NuxtLink
-                  to="/#home"
+                  :to="confirmationRef ? `/suivi-souscription?ref=${encodeURIComponent(confirmationRef)}` : '/suivi-souscription'"
                   class="inline-flex items-center justify-center rounded-full bg-[#020B51] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#4478FF]"
+                >
+                  Suivre mon dossier
+                </NuxtLink>
+                <NuxtLink
+                  to="/#home"
+                  class="inline-flex items-center justify-center rounded-full border border-[#020B51] px-6 py-3 text-sm font-semibold text-[#020B51]"
                 >
                   Retour à l'accueil
                 </NuxtLink>
@@ -500,9 +615,31 @@ import {
 
 const route = useRoute()
 const router = useRouter()
-const { fetchOffres, fetchEntreprisesApi } = useEntreprisesApi()
+const { fetchOffres, fetchEntreprisesApi, uploadDocument } = useEntreprisesApi()
 const APP_STORE_URL = 'https://apps.apple.com/us/app/mille-services/id6760831174'
-const stepLabels = ['Offre', 'Informations', 'Récapitulatif', 'Confirmation'] as const
+const stepLabels = ['Offre', 'Informations', 'Documents', 'Récapitulatif', 'Confirmation'] as const
+const DOC_SPECS = [
+  {
+    key: 'bonDeCommande' as const,
+    label: 'Bon de commande',
+    hint: 'PDF du bon de commande signé',
+  },
+  {
+    key: 'ninea' as const,
+    label: 'NINEA',
+    hint: 'Attestation NINEA en PDF',
+  },
+  {
+    key: 'rccm' as const,
+    label: 'RCCM',
+    hint: 'Extrait RCCM en PDF',
+  },
+  {
+    key: 'pieceIdentite' as const,
+    label: 'Pièce d’identité du représentant',
+    hint: 'CNI ou passeport du représentant (PDF)',
+  },
+]
 const secteurs = [
   'Bureaux et services',
   'Santé',
@@ -533,6 +670,7 @@ const emailChecking = ref(false)
 const emailOk = ref(false)
 const submitting = ref(false)
 const confirmationRef = ref('')
+const uploadingKey = ref('')
 const form = reactive({
   entreprise: '',
   secteur: '',
@@ -541,8 +679,16 @@ const form = reactive({
   email: '',
   telephone: '',
   adresse: '',
+  nineaNumero: '',
+  rccmNumero: '',
   info: '',
   accepteContact: true,
+})
+const documents = reactive({
+  bonDeCommande: { url: '', fileName: '' },
+  ninea: { url: '', fileName: '' },
+  rccm: { url: '', fileName: '' },
+  pieceIdentite: { url: '', fileName: '' },
 })
 
 const { data: offresData } = await useAsyncData('souscrire-offres', async () => {
@@ -606,9 +752,19 @@ const recapRows = computed(() => [
   { label: 'Fonction', value: form.fonction },
   { label: 'E-mail professionnel', value: form.email },
   { label: 'Téléphone', value: form.telephone },
-  { label: 'Adresse', value: form.adresse },
+  { label: 'NINEA', value: form.nineaNumero },
+  { label: 'RCCM', value: form.rccmNumero },
+  { label: 'Siège social', value: form.adresse },
   { label: 'Informations complémentaires', value: form.info },
+  ...DOC_SPECS.map((doc) => ({
+    label: doc.label,
+    value: documents[doc.key].fileName || (documents[doc.key].url ? 'PDF joint' : ''),
+  })),
 ])
+
+const allDocsReady = computed(() =>
+  DOC_SPECS.every((doc) => !!documents[doc.key].url),
+)
 
 function syncFromQuery() {
   const q = String(route.query.offre || '').trim()
@@ -616,7 +772,7 @@ function syncFromQuery() {
     selectedId.value = q
   }
   const etape = Number(route.query.etape || 1)
-  if (Number.isFinite(etape) && etape >= 1 && etape <= 4) {
+  if (Number.isFinite(etape) && etape >= 1 && etape <= 5) {
     step.value = etape
   }
 }
@@ -630,8 +786,83 @@ function goToStep(next: number) {
   const query: Record<string, string> = {}
   if (selectedId.value) query.offre = selectedId.value
   if (next > 1) query.etape = String(next)
-  if (confirmationRef.value && next === 4) query.ref = confirmationRef.value
+  if (confirmationRef.value && next === 5) query.ref = confirmationRef.value
   void router.replace({ path: '/souscrire', query })
+}
+
+async function onDocumentSelected(
+  key: keyof typeof documents,
+  event: Event,
+) {
+  const input = event.target as HTMLInputElement | null
+  const file = input?.files?.[0]
+  formError.value = ''
+  if (!file) return
+  if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) {
+    formError.value = 'Seuls les fichiers PDF sont acceptés.'
+    if (input) input.value = ''
+    return
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    formError.value = 'Chaque PDF doit faire moins de 10 Mo.'
+    if (input) input.value = ''
+    return
+  }
+  uploadingKey.value = key
+  try {
+    const uploaded = await uploadDocument(file)
+    documents[key].url = uploaded.url
+    documents[key].fileName = uploaded.originalName || file.name
+  } catch {
+    formError.value = `Impossible d’envoyer « ${DOC_SPECS.find((d) => d.key === key)?.label || key} ». Réessayez.`
+    documents[key].url = ''
+    documents[key].fileName = ''
+  } finally {
+    uploadingKey.value = ''
+    if (input) input.value = ''
+  }
+}
+
+function clearDocument(key: keyof typeof documents) {
+  documents[key].url = ''
+  documents[key].fileName = ''
+}
+
+function goDocuments() {
+  void goRecapThenDocuments()
+}
+
+async function goRecapThenDocuments() {
+  formError.value = ''
+  if (
+    !form.entreprise.trim() ||
+    !form.representant.trim() ||
+    !form.email.trim() ||
+    !form.telephone.trim() ||
+    !form.nineaNumero.trim() ||
+    !form.rccmNumero.trim() ||
+    !form.adresse.trim()
+  ) {
+    formError.value =
+      'Complétez les informations obligatoires (entreprise, NINEA, RCCM, siège, représentant, e-mail, téléphone).'
+    return
+  }
+  const ok = await checkEmailAvailability()
+  if (!ok) {
+    formError.value = emailError.value || 'Changez l’e-mail : il est déjà utilisé dans notre base.'
+    return
+  }
+  goToStep(3)
+}
+
+function goRecapFromDocs() {
+  formError.value = ''
+  if (!allDocsReady.value) {
+    formError.value =
+      'Joignez les 4 documents PDF : bon de commande, NINEA, RCCM et pièce d’identité.'
+    return
+  }
+  goToStep(4)
 }
 
 async function checkEmailAvailability() {
@@ -673,29 +904,28 @@ async function checkEmailAvailability() {
   }
 }
 
-async function goRecap() {
-  formError.value = ''
-  if (!form.entreprise.trim() || !form.representant.trim() || !form.email.trim() || !form.telephone.trim()) {
-    formError.value =
-      'Complétez les informations obligatoires (entreprise, représentant, e-mail, téléphone).'
-    return
-  }
-  const ok = await checkEmailAvailability()
-  if (!ok) {
-    formError.value = emailError.value || 'Changez l’e-mail : il est déjà utilisé dans notre base.'
-    return
-  }
-  goToStep(3)
-}
-
 async function submitDemande() {
   formError.value = ''
   if (!form.accepteContact) {
     formError.value = 'Merci d’accepter d’être contacté pour envoyer la demande.'
     return
   }
-  if (!form.entreprise.trim() || !form.representant.trim() || !form.email.trim() || !form.telephone.trim()) {
-    formError.value = 'Complétez les informations obligatoires avant de valider (entreprise, représentant, e-mail, téléphone).'
+  if (
+    !form.entreprise.trim() ||
+    !form.representant.trim() ||
+    !form.email.trim() ||
+    !form.telephone.trim() ||
+    !form.nineaNumero.trim() ||
+    !form.rccmNumero.trim() ||
+    !form.adresse.trim()
+  ) {
+    formError.value =
+      'Complétez les informations obligatoires avant de valider (entreprise, NINEA, RCCM, siège, représentant, e-mail, téléphone).'
+    return
+  }
+  if (!allDocsReady.value) {
+    formError.value = 'Les 4 documents PDF sont obligatoires.'
+    goToStep(3)
     return
   }
   submitting.value = true
@@ -706,7 +936,9 @@ async function submitDemande() {
       goToStep(2)
       return
     }
-    const result = await fetchEntreprisesApi<{ reference: string }>('/entreprises/souscriptions', {
+    const result = await fetchEntreprisesApi<{
+      reference: string
+    }>('/entreprises/souscriptions', {
       method: 'POST',
       body: {
         offreCode: selectedId.value,
@@ -716,13 +948,31 @@ async function submitDemande() {
         fonction: form.fonction.trim() || undefined,
         email: form.email.trim(),
         telephone: form.telephone.trim(),
-        adresse: form.adresse.trim() || undefined,
+        adresse: form.adresse.trim(),
+        nineaNumero: form.nineaNumero.trim(),
+        rccmNumero: form.rccmNumero.trim(),
         info: form.info.trim() || undefined,
         accepteContact: form.accepteContact,
+        bonDeCommande: {
+          url: documents.bonDeCommande.url,
+          fileName: documents.bonDeCommande.fileName || undefined,
+        },
+        ninea: {
+          url: documents.ninea.url,
+          fileName: documents.ninea.fileName || undefined,
+        },
+        rccm: {
+          url: documents.rccm.url,
+          fileName: documents.rccm.fileName || undefined,
+        },
+        pieceIdentite: {
+          url: documents.pieceIdentite.url,
+          fileName: documents.pieceIdentite.fileName || undefined,
+        },
       },
     })
     confirmationRef.value = result.reference
-    goToStep(4)
+    goToStep(5)
   } catch (e: unknown) {
     const err = e as { data?: { message?: string | string[] }; message?: string }
     const msg = err?.data?.message
@@ -733,6 +983,8 @@ async function submitDemande() {
     if (/e-mail|email/i.test(text)) {
       emailError.value = text
       goToStep(2)
+    } else if (/document|PDF|NINEA|RCCM|bon de commande|pièce/i.test(text)) {
+      goToStep(3)
     }
   } finally {
     submitting.value = false

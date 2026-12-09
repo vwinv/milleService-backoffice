@@ -1,165 +1,193 @@
 <template>
-  <section
-    class="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f2f2f2] px-4 py-10"
+  <div
+    class="relative min-h-screen bg-[#F3F4F8] font-[Poppins,system-ui,sans-serif] text-[#020B51]"
     aria-labelledby="admin-login-heading"
   >
-    <!-- Decorative corners -->
+    <!-- Fond pointillé -->
     <div
-      class="pointer-events-none absolute right-0 top-0 h-[45vh] w-[44vw] min-h-[250px] min-w-[280px] bg-[#020B51]"
+      class="pointer-events-none absolute inset-0 opacity-[0.55]"
       style="
-        clip-path: polygon(
-          36% 0%,
-          100% 0%,
-          100% 72%,
-          84% 60%,
-          71% 50%,
-          56% 40%,
-          45% 31%,
-          38% 22%,
-          35% 10%
-        );
-      "
-      aria-hidden="true"
-    />
-    <div
-      class="pointer-events-none absolute bottom-0 left-0 h-[40vh] w-[52vw] min-h-[250px] min-w-[320px] bg-[#020B51]"
-      style="
-        clip-path: polygon(
-          0% 0%,
-          0% 100%,
-          76% 100%,
-          66% 90%,
-          57% 82%,
-          47% 74%,
-          36% 66%,
-          24% 58%,
-          11% 50%,
-          4% 44%,
-          0% 36%
-        );
+        background-image: radial-gradient(circle, #c5c9d8 1px, transparent 1px);
+        background-size: 18px 18px;
       "
       aria-hidden="true"
     />
 
-    <div class="relative z-10 w-full max-w-md">
-      <form
-        class="rounded-2xl bg-transparent p-2 sm:p-4"
-        @submit.prevent="submitLogin"
+    <header class="relative z-10 flex h-[64px] items-center border-b border-[#E6E8F0] bg-white px-5 sm:px-8">
+      <img
+        src="/images/logo/mille-services-logo-bleu.png"
+        alt="1000 Services"
+        class="h-[28px] w-auto object-contain sm:h-[32px]"
+        width="140"
+        height="32"
+        loading="eager"
       >
-        <div class="mb-10 flex flex-col items-center">
-          <img
-            src="/images/logo/mille-services-logo-bleu.svg"
-            alt="1000 Services"
-            class="h-20 w-auto object-contain"
-            width="90"
-            height="90"
-            loading="eager"
-          />
-          <h1
-            id="admin-login-heading"
-            class="mt-10 text-center text-3xl font-semibold tracking-tight text-[#111a4d]"
-          >
-            Connectez-vous
-          </h1>
-        </div>
+    </header>
 
-        <div class="space-y-5">
-          <div>
-            <label
-              for="email"
-              class="mb-2 block text-sm font-medium text-slate-500"
-            >
-              Email
-            </label>
-            <input
-              id="email"
-              v-model="email"
-              type="email"
-              placeholder="alma.lawson@example.com"
-              class="h-12 w-full rounded-full border border-slate-300 bg-white px-5 text-sm text-slate-700 shadow-[0_1px_2px_rgba(0,0,0,0.03)] outline-none placeholder:text-slate-400 focus:border-[#020B51] focus:ring-2 focus:ring-[#020B51]/20"
-              autocomplete="email"
-              required
-            />
-          </div>
-
-          <div>
-            <label
-              for="password"
-              class="mb-2 block text-sm font-medium text-slate-500"
-            >
-              Mot de passe
-            </label>
-            <div class="relative">
-              <input
-                id="password"
-                v-model="password"
-                :type="showPassword ? 'text' : 'password'"
-                placeholder="********"
-                class="h-12 w-full rounded-full border border-slate-300 bg-white px-5 pr-12 text-sm text-slate-700 shadow-[0_1px_2px_rgba(0,0,0,0.03)] outline-none placeholder:text-slate-400 focus:border-[#020B51] focus:ring-2 focus:ring-[#020B51]/20"
-                autocomplete="current-password"
-                required
-              />
-              <button
-                type="button"
-                class="absolute inset-y-0 right-0 inline-flex w-12 items-center justify-center text-slate-500 hover:text-[#020B51]"
-                aria-label="Afficher ou masquer le mot de passe"
-                @click="showPassword = !showPassword"
-              >
-                <svg
-                  class="h-5 w-5"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                  />
-                  <circle cx="12" cy="12" r="3" />
-                </svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="mt-6 flex items-center justify-between gap-4 text-sm">
-          <label class="inline-flex items-center gap-2 text-slate-500">
-            <input
-              v-model="rememberMe"
-              type="checkbox"
-              class="h-4 w-4 rounded border-slate-300 text-[#020B51] focus:ring-[#020B51]"
-            />
-            <span>Se souvenir moi</span>
-          </label>
-          <a
-            href="#"
-            class="font-medium text-[#c58f73] transition hover:text-[#b47d61]"
-          >
-            Mot de passe oublié?
-          </a>
-        </div>
-
-        <div class="mt-10 flex w-full justify-center">
-          <AdminActionButton
-            type="submit"
-            class="h-12 w-full max-w-[220px] shadow-[0_6px_14px_rgba(2,11,81,0.22)]"
-            :loading="isSubmitting"
-          >
-            {{ isSubmitting ? 'Connexion…' : 'Connexion' }}
-          </AdminActionButton>
-        </div>
-        <p
-          v-if="errorMessage"
-          class="mt-4 text-center text-sm font-medium text-red-500"
+    <main class="relative z-10 mx-auto flex w-full max-w-[1120px] items-center px-4 py-8 sm:px-6 lg:min-h-[calc(100vh-64px)] lg:py-10">
+      <div class="grid w-full gap-5 lg:grid-cols-[1.05fr_0.95fr] lg:gap-6">
+        <!-- Panneau gauche -->
+        <aside
+          class="relative overflow-hidden rounded-[28px] bg-[#020B51] px-7 py-8 text-white shadow-[0_24px_60px_rgba(2,11,81,0.18)] sm:px-9 sm:py-10"
         >
-          {{ errorMessage }}
-        </p>
-      </form>
-    </div>
-  </section>
+          <div
+            class="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-[#3D6BFF]/35 blur-3xl"
+            aria-hidden="true"
+          />
+          <div
+            class="pointer-events-none absolute bottom-10 right-8 h-40 w-40 rounded-full bg-[#6B8CFF]/25 blur-2xl"
+            aria-hidden="true"
+          />
+
+          <div class="relative">
+            <img
+              src="/images/logo/mille-services-logo-blanc-pour-fond-bleu.png"
+              alt="1000 Services"
+              class="h-[34px] w-auto object-contain sm:h-[38px]"
+              width="160"
+              height="38"
+              loading="eager"
+            >
+
+            <span
+              class="mt-7 inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#0B1866] px-3.5 py-1.5 text-[12px] font-semibold text-white/90"
+            >
+              <i class="h-2 w-2 rounded-full bg-[#FF8A3D]" aria-hidden="true" />
+              Dashboard de gestion
+            </span>
+
+            <h1 class="mt-8 max-w-[16ch] text-[34px] font-extrabold leading-[1.15] tracking-tight sm:text-[42px]">
+              <span class="block">Pilotez toute la</span>
+              <span
+                class="mt-2 inline-block rounded-[12px] bg-[#FFE34A] px-3 py-1 text-[#111827]"
+              >
+                plateforme
+              </span>
+            </h1>
+
+            <ul class="mt-10 space-y-5">
+              <li
+                v-for="item in features"
+                :key="item.label"
+                class="flex items-center gap-3.5"
+              >
+                <span
+                  class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+                  :style="{ background: item.bg, color: item.fg }"
+                  v-html="item.icon"
+                />
+                <span class="text-[15px] font-medium leading-snug text-white/95">
+                  {{ item.label }}
+                </span>
+              </li>
+            </ul>
+          </div>
+        </aside>
+
+        <!-- Panneau droit -->
+        <section
+          class="rounded-[28px] bg-white px-6 py-8 shadow-[0_24px_60px_rgba(15,23,42,0.08)] sm:px-9 sm:py-10"
+        >
+          <h2
+            id="admin-login-heading"
+            class="text-[34px] font-extrabold tracking-tight text-[#020B51] sm:text-[40px]"
+          >
+            Bonjour
+          </h2>
+          <p class="mt-2 text-[14px] leading-relaxed text-[#8B8EA3]">
+            Connectez-vous à l’espace d’administration Mille Services.
+          </p>
+
+          <form class="mt-8" @submit.prevent="submitLogin">
+            <div class="space-y-5">
+              <div>
+                <label
+                  for="email"
+                  class="mb-2 block text-[13px] font-semibold text-[#5B6180]"
+                >
+                  E-mail professionnel
+                </label>
+                <input
+                  id="email"
+                  v-model="email"
+                  type="email"
+                  placeholder="admin@mille-services.com"
+                  class="h-[52px] w-full rounded-[14px] border border-[#E4E6F0] bg-white px-4 text-[15px] text-[#020B51] outline-none transition placeholder:text-[#B0B4C7] focus:border-[#020B51] focus:ring-2 focus:ring-[#020B51]/15"
+                  autocomplete="email"
+                  required
+                >
+              </div>
+
+              <div>
+                <label
+                  for="password"
+                  class="mb-2 block text-[13px] font-semibold text-[#5B6180]"
+                >
+                  Mot de passe
+                </label>
+                <div class="relative">
+                  <input
+                    id="password"
+                    v-model="password"
+                    :type="showPassword ? 'text' : 'password'"
+                    placeholder="••••••••"
+                    class="h-[52px] w-full rounded-[14px] border border-[#E4E6F0] bg-white px-4 pr-12 text-[15px] text-[#020B51] outline-none transition placeholder:text-[#B0B4C7] focus:border-[#020B51] focus:ring-2 focus:ring-[#020B51]/15"
+                    autocomplete="current-password"
+                    required
+                  >
+                  <button
+                    type="button"
+                    class="absolute inset-y-0 right-0 inline-flex w-12 items-center justify-center text-[#8B8EA3] hover:text-[#020B51]"
+                    aria-label="Afficher ou masquer le mot de passe"
+                    @click="showPassword = !showPassword"
+                  >
+                    <svg
+                      class="h-5 w-5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                      />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              class="mt-7 inline-flex h-[54px] w-full items-center justify-center gap-3 rounded-[16px] bg-[#020B51] text-[15px] font-semibold text-white transition hover:bg-[#0a1668] disabled:cursor-not-allowed disabled:opacity-60"
+              :disabled="isSubmitting"
+            >
+              <span>{{ isSubmitting ? 'Connexion…' : 'Se connecter' }}</span>
+              <span
+                class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/15"
+                aria-hidden="true"
+              >
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                </svg>
+              </span>
+            </button>
+
+            <p
+              v-if="errorMessage"
+              class="mt-4 text-center text-sm font-medium text-red-500"
+            >
+              {{ errorMessage }}
+            </p>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -167,10 +195,30 @@ const config = useRuntimeConfig()
 const router = useRouter()
 const email = ref('')
 const password = ref('')
-const rememberMe = ref(false)
 const showPassword = ref(false)
 const isSubmitting = ref(false)
 const errorMessage = ref('')
+
+const features = [
+  {
+    label: 'Entreprises clientes et souscriptions',
+    bg: '#FF8A3D',
+    fg: '#FFFFFF',
+    icon: `<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M5.25 21V8.25L12 3l6.75 5.25V21M9 21v-6h6v6"/></svg>`,
+  },
+  {
+    label: 'Demandes, superviseurs et prestataires',
+    bg: '#3D6BFF',
+    fg: '#FFFFFF',
+    icon: `<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 7.5h15M4.5 12h15M4.5 16.5h10.5"/></svg>`,
+  },
+  {
+    label: 'Facturation, commissions et paramétrages',
+    bg: '#FFE34A',
+    fg: '#111827',
+    icon: `<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M4.5 5.25h15A1.5 1.5 0 0 1 21 6.75v10.5a1.5 1.5 0 0 1-1.5 1.5h-15a1.5 1.5 0 0 1-1.5-1.5V6.75a1.5 1.5 0 0 1 1.5-1.5Z"/></svg>`,
+  },
+]
 
 type LoginApiResponse = {
   access_token?: string
@@ -266,7 +314,7 @@ async function submitLogin() {
       accessToken,
       displayName,
       isAdministrateur,
-      remember: rememberMe.value,
+      remember: true,
     })
 
     await router.push('/admin')

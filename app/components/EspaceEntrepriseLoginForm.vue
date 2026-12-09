@@ -105,6 +105,14 @@
             <p class="mt-1.5 text-sm text-[#5B6180]">
               Connectez-vous à l'espace de votre entreprise.
             </p>
+            <p
+              v-if="isLocalHost"
+              class="mt-3 rounded-[12px] border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] leading-relaxed text-amber-900"
+            >
+              Mode local : utilisez
+              <strong>http://localhost:3000</strong>
+              (pas mille-services.com). Les comptes créés ici n’existent pas sur la prod.
+            </p>
 
             <form
               class="mt-6"
@@ -264,6 +272,11 @@ const showPassword = ref(false)
 const forgotOpen = ref(false)
 const loading = ref(false)
 const errorMsg = ref('')
+const isLocalHost = computed(() => {
+  if (!import.meta.client) return false
+  const h = window.location.hostname
+  return h === 'localhost' || h === '127.0.0.1' || h === '[::1]'
+})
 
 type SavedAccount = { email: string; nom: string; initials: string; slug?: string }
 const savedAccounts = ref<SavedAccount[]>([])
@@ -327,6 +340,24 @@ function useSavedAccount(acc: SavedAccount) {
   password.value = ''
 }
 
+function extractLoginError(e: unknown): string {
+  const err = e as {
+    statusCode?: number
+    status?: number
+    data?: { message?: string | string[]; statusMessage?: string }
+    message?: string
+    statusMessage?: string
+  }
+  const status = Number(err?.statusCode ?? err?.status ?? 0)
+  const raw = err?.data?.message ?? err?.statusMessage ?? err?.message
+  const msg = Array.isArray(raw) ? raw.join(' ') : String(raw || '').trim()
+  if (!status || status === 0) {
+    return 'Impossible de joindre l’API locale. Vérifiez que le backend tourne sur http://127.0.0.1:3001.'
+  }
+  if (msg) return msg
+  return 'Identifiants incorrects.'
+}
+
 async function login() {
   errorMsg.value = ''
   loading.value = true
@@ -342,13 +373,21 @@ async function login() {
     }>('/auth/login', {
       method: 'POST',
       body: {
-        email: email.value.trim(),
-        password: password.value,
+        email: email.value.trim().toLowerCase(),
+        password: password.value.trim(),
         role: 'ENTREPRISE',
       },
     })
+    if (!res?.access_token || !res?.user) {
+      throw new Error('Réponse de connexion invalide.')
+    }
     if (res.user.role !== 'ENTREPRISE') {
       throw new Error('Accès réservé aux comptes entreprise.')
+    }
+    if (!res.user.entreprise?.id) {
+      throw new Error(
+        'Espace entreprise introuvable pour ce compte. Contactez le support.',
+      )
     }
     const userSlug = (res.user.entreprise?.slug || '').trim().toLowerCase()
     if (routeSlug.value && userSlug && routeSlug.value !== userSlug) {
@@ -361,9 +400,7 @@ async function login() {
     const target = userSlug || routeSlug.value
     await navigateTo(target ? `/espace-entreprise/${target}` : '/espace-entreprise')
   } catch (e: unknown) {
-    const err = e as { data?: { message?: string }; message?: string }
-    errorMsg.value =
-      err?.data?.message || err?.message || 'Identifiants incorrects.'
+    errorMsg.value = extractLoginError(e)
   } finally {
     loading.value = false
   }

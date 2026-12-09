@@ -20,19 +20,21 @@ function shouldRedirectOn401(): boolean {
 
 function resolveAdminApiBases(config: ReturnType<typeof useRuntimeConfig>): string[] {
   const configured = String(config.public.apiBase ?? '').trim()
-  if (!configured) {
-    return import.meta.dev
-      ? ['http://127.0.0.1:3001', 'http://localhost:3001']
-      : ['https://milleservice-backend-aacp.onrender.com']
+  const localBases = ['http://127.0.0.1:3001', 'http://localhost:3001']
+  const prodBase = 'https://milleservice-backend-aacp.onrender.com'
+
+  // Priorité absolue à la config runtime (évite de partir sur Render en local).
+  if (configured.startsWith('http://127.0.0.1') || configured.startsWith('http://localhost')) {
+    return [...new Set([configured, ...localBases])]
   }
   if (configured.startsWith('https://')) {
-    return [configured]
+    // Prod distante + fallback local si l’API cloud est down.
+    return [...new Set([configured, ...localBases])]
   }
-  return [
-    configured,
-    'http://127.0.0.1:3001',
-    'http://localhost:3001',
-  ]
+  if (!configured) {
+    return import.meta.dev ? localBases : [prodBase, ...localBases]
+  }
+  return [...new Set([configured, ...localBases])]
 }
 
 export function useAdminFetch() {
@@ -48,7 +50,9 @@ export function useAdminFetch() {
     const authToken = getAdminAccessToken()
 
     const bases = resolveAdminApiBases(config)
-    for (const base of bases) {
+    // Écritures : une seule base (évite un PATCH prod timeout → localhost).
+    const tryBases = method === 'GET' ? bases : bases.slice(0, 1)
+    for (const base of tryBases) {
       try {
         if (import.meta.dev) {
           // eslint-disable-next-line no-console
@@ -59,6 +63,8 @@ export function useAdminFetch() {
           baseURL: base,
           query: options?.query,
           body: options?.body,
+          // Évite un spinner infini si une base (ex. Render) ne répond pas.
+          timeout: 12_000,
           headers: authToken ? { Authorization: `Bearer ${authToken}` } : undefined,
         })
       } catch (error) {
@@ -73,6 +79,15 @@ export function useAdminFetch() {
           window.location.assign('/admin/login')
           throw error
         }
+        const status = Number(
+          (error as { statusCode?: number; status?: number })?.statusCode ??
+            (error as { status?: number })?.status ??
+            0,
+        )
+        // Ne pas enchaîner d’autres bases sur une vraie réponse métier (4xx).
+        if (status >= 400 && status < 500) break
+        // Mutations : jamais de fallback sur une autre API.
+        if (method !== 'GET') break
       }
     }
     const hint =

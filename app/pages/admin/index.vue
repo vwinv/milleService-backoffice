@@ -94,7 +94,7 @@
           {{ formatMoney(finance.commissions) }}
         </p>
         <p class="mt-2 text-[12px] text-[#D6E2FF]">
-          Taux général {{ Math.round(finance.commissionRate * 100) }}% ·
+          Réalisé (encaissements) · taux défaut {{ formatCommissionPercent(finance.commissionRate) }}% ·
           <NuxtLink to="/admin/wallet" class="underline underline-offset-2">voir le détail</NuxtLink>
         </p>
       </article>
@@ -413,6 +413,11 @@ function formatInt(value: number) {
 
 function formatMoney(value: number) {
   return `${new Intl.NumberFormat('fr-FR').format(value ?? 0)} F`
+}
+
+function formatCommissionPercent(rate: number) {
+  const p = Math.round((rate ?? 0) * 1000) / 10
+  return Number.isInteger(p) ? String(p) : p.toFixed(1).replace('.', ',')
 }
 
 async function loadDashboard() {

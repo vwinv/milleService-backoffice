@@ -64,69 +64,78 @@
         </div>
       </section>
 
-      <section class="admin-table-card p-5 sm:p-6">
-        <h2 class="mb-4 text-lg font-semibold text-[#020B51]">Modifier</h2>
-        <form class="grid max-w-xl gap-3" @submit.prevent="save">
-          <label class="text-sm font-semibold text-[#020B51]">
-            Nom
-            <input
-              v-model="form.displayName"
-              type="text"
-              required
-              class="mt-1.5 h-11 w-full rounded-[14px] border border-[#E2E5EF] px-3.5 text-sm font-normal outline-none focus:border-[#020B51]"
-            >
-          </label>
-          <label class="text-sm font-semibold text-[#020B51]">
-            Téléphone
-            <input
-              v-model="form.telephone"
-              type="tel"
-              class="mt-1.5 h-11 w-full rounded-[14px] border border-[#E2E5EF] px-3.5 text-sm font-normal outline-none focus:border-[#020B51]"
-            >
-          </label>
-          <label class="text-sm font-semibold text-[#020B51]">
-            Métier
-            <select
-              v-model="form.serviceId"
-              class="mt-1.5 h-11 w-full rounded-[14px] border border-[#E2E5EF] bg-white px-3.5 text-sm font-normal outline-none focus:border-[#020B51]"
-            >
-              <option value="">—</option>
-              <option v-for="s in metiers" :key="s.id" :value="s.id">{{ s.libelle }}</option>
-            </select>
-          </label>
-          <label class="text-sm font-semibold text-[#020B51]">
-            Quartier
-            <input
-              v-model="form.quartier"
-              type="text"
-              class="mt-1.5 h-11 w-full rounded-[14px] border border-[#E2E5EF] px-3.5 text-sm font-normal outline-none focus:border-[#020B51]"
-            >
-          </label>
-          <label class="inline-flex items-center gap-2 text-sm font-semibold text-[#020B51]">
-            <input v-model="form.actif" type="checkbox" class="rounded border-slate-300">
-            Actif
-          </label>
-          <p v-if="saveError" class="text-sm text-rose-600">{{ saveError }}</p>
-          <p v-if="saveOk" class="text-sm text-emerald-600">Enregistré.</p>
-          <div class="flex flex-wrap gap-2 pt-1">
-            <button
-              type="submit"
-              class="rounded-full bg-[#020B51] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
-              :disabled="saving"
-            >
-              {{ saving ? '…' : 'Enregistrer' }}
-            </button>
-            <button
-              type="button"
-              class="rounded-full border border-rose-200 px-5 py-2.5 text-sm font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-50"
-              :disabled="deleting"
-              @click="remove"
-            >
-              {{ deleting ? '…' : 'Supprimer' }}
-            </button>
-          </div>
-        </form>
-      </section>
+      <div class="grid gap-4 xl:grid-cols-2">
+        <section class="admin-table-card p-5 sm:p-6">
+          <h2 class="mb-4 text-lg font-semibold text-[#020B51]">Modifier</h2>
+          <form class="grid gap-3" @submit.prevent="save">
+            <label class="text-sm font-semibold text-[#020B51]">
+              Nom
+              <input
+                v-model="form.displayName"
+                type="text"
+                required
+                class="mt-1.5 h-11 w-full rounded-[14px] border border-[#E2E5EF] px-3.5 text-sm font-normal outline-none focus:border-[#020B51]"
+              >
+            </label>
+            <label class="text-sm font-semibold text-[#020B51]">
+              Téléphone
+              <input
+                v-model="form.telephone"
+                type="tel"
+                class="mt-1.5 h-11 w-full rounded-[14px] border border-[#E2E5EF] px-3.5 text-sm font-normal outline-none focus:border-[#020B51]"
+              >
+            </label>
+            <label class="text-sm font-semibold text-[#020B51]">
+              Métier
+              <select
+                v-model="form.serviceId"
+                class="mt-1.5 h-11 w-full rounded-[14px] border border-[#E2E5EF] bg-white px-3.5 text-sm font-normal outline-none focus:border-[#020B51]"
+              >
+                <option value="">—</option>
+                <option v-for="s in metiers" :key="s.id" :value="s.id">{{ s.libelle }}</option>
+              </select>
+            </label>
+            <label class="text-sm font-semibold text-[#020B51]">
+              Quartier
+              <input
+                v-model="form.quartier"
+                type="text"
+                class="mt-1.5 h-11 w-full rounded-[14px] border border-[#E2E5EF] px-3.5 text-sm font-normal outline-none focus:border-[#020B51]"
+              >
+            </label>
+            <label class="inline-flex items-center gap-2 text-sm font-semibold text-[#020B51]">
+              <input v-model="form.actif" type="checkbox" class="rounded border-slate-300">
+              Actif
+            </label>
+            <p v-if="saveError" class="text-sm text-rose-600">{{ saveError }}</p>
+            <p v-if="saveOk" class="text-sm text-emerald-600">Enregistré.</p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button
+                type="submit"
+                class="rounded-full bg-[#020B51] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+                :disabled="saving"
+              >
+                {{ saving ? '…' : 'Enregistrer' }}
+              </button>
+              <button
+                type="button"
+                class="rounded-full border border-rose-200 px-5 py-2.5 text-sm font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-50"
+                :disabled="deleting"
+                @click="remove"
+              >
+                {{ deleting ? '…' : 'Supprimer' }}
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <AdminRhContratCard
+          kind="PRESTATAIRE_INTERNE"
+          :id="row.id"
+          :model="row"
+          @updated="onContratUpdated"
+        />
+      </div>
     </template>
   </div>
 </template>
@@ -145,6 +154,25 @@ type Row = {
   statut: string
   affectees: number
   enCours: number
+  salaireMensuel?: number | null
+  dateNaissance?: string | null
+  lieuNaissance?: string | null
+  adresse?: string | null
+  pieceIdentite?: string | null
+  typeContrat?: string | null
+  dateFinCdd?: string | null
+  periodeEssai?: string | null
+  horaires?: string | null
+  indemnites?: string | null
+  avantages?: string | null
+  modePaiement?: string | null
+  contratUrl?: string | null
+  contratSigneUrl?: string | null
+  contratEnvoyeAt?: string | null
+  contratSigneAt?: string | null
+  signatureUrl?: string | null
+  hasSalaire?: boolean
+  contratStatut?: string
 }
 
 const route = useRoute()
@@ -274,6 +302,11 @@ async function remove() {
   } finally {
     deleting.value = false
   }
+}
+
+function onContratUpdated(payload: Partial<Row>) {
+  if (!row.value) return
+  row.value = { ...row.value, ...payload }
 }
 
 onMounted(() => {

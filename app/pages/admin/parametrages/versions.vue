@@ -17,100 +17,149 @@
 
     <AdminParametragesTabs />
 
-    <section class="admin-table-card p-5 sm:p-6">
-      <div class="mb-4">
-        <h2 class="text-lg font-bold text-[#020B51]">Versions de l’application</h2>
-        <p class="mt-1 text-sm text-[#5B6180]">
-          Version minimale = mise à jour obligatoire. Dernière version = mise à jour recommandée.
-        </p>
-      </div>
+    <div
+      v-if="errorMsg"
+      class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
+    >
+      {{ errorMsg }}
+    </div>
+    <div
+      v-if="successMsg"
+      class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700"
+    >
+      {{ successMsg }}
+    </div>
 
-      <div
-        v-if="errorMsg"
-        class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
-      >
-        {{ errorMsg }}
-      </div>
-      <div
-        v-if="successMsg"
-        class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700"
-      >
-        {{ successMsg }}
-      </div>
+    <div v-if="loading" class="py-16 text-center text-[#8B8EA3]">Chargement…</div>
 
-      <div v-if="loading" class="py-10 text-center text-[#8B8EA3]">Chargement…</div>
-
-      <div v-else class="grid gap-4 lg:grid-cols-2">
-        <article
+    <div v-else class="grid gap-4 xl:grid-cols-[minmax(0,1.55fr)_340px]">
+      <div class="space-y-4">
+        <section
           v-for="row in policies"
           :key="row.platform"
-          class="rounded-[22px] border border-[#E8EBF5] bg-[#F8F9FC] p-5"
+          class="overflow-hidden rounded-[28px] border border-[#E8EBF5] bg-white"
         >
-          <div class="mb-4 flex items-center justify-between gap-3">
-            <h3 class="text-base font-bold text-[#020B51]">
-              {{ row.platform === 'IOS' ? 'iOS' : 'Android' }}
-            </h3>
-            <label class="inline-flex items-center gap-2 text-sm font-semibold text-[#5B6180]">
-              <input v-model="row.enabled" type="checkbox" class="rounded border-[#D5D9E8]">
-              Actif
-            </label>
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#EEF0F6] px-5 py-4">
+            <div class="flex items-center gap-3">
+              <span
+                class="inline-flex h-11 min-w-11 items-center justify-center rounded-[14px] px-2.5 text-[12px] font-bold"
+                :class="row.platform === 'IOS'
+                  ? 'bg-[#EEF2FF] text-[#2149C4]'
+                  : 'bg-[#E7F7EE] text-[#127A45]'"
+              >
+                {{ row.platform === 'IOS' ? 'iOS' : 'And' }}
+              </span>
+              <div>
+                <b class="block text-base text-[#020B51]">
+                  {{ row.platform === 'IOS' ? 'iOS' : 'Android' }}
+                </b>
+                <span class="text-[12px] text-[#5B6180]">
+                  {{ row.enabled ? 'Contrôle des versions actif' : 'Contrôle désactivé' }}
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[12px] font-semibold transition"
+              :class="row.enabled
+                ? 'bg-[#E7F7EE] text-[#127A45]'
+                : 'bg-[#EEF0F4] text-[#5B6180]'"
+              @click="row.enabled = !row.enabled"
+            >
+              <i
+                class="h-2 w-2 rounded-full"
+                :class="row.enabled ? 'bg-[#22A35A]' : 'bg-[#8B8EA3]'"
+                aria-hidden="true"
+              />
+              {{ row.enabled ? 'Actif' : 'Inactif' }}
+            </button>
           </div>
 
-          <div class="grid gap-3">
-            <label class="block text-[12px] font-semibold text-[#5B6180]">
+          <div class="grid gap-3 p-5 sm:grid-cols-2">
+            <label class="block text-[12px] font-semibold text-[#8B8EA3]">
               Version minimale (force update)
               <input
                 v-model="row.minVersion"
                 type="text"
-                class="mt-1.5 h-11 w-full rounded-[14px] border border-[#E2E5EF] bg-white px-3.5 text-sm font-normal text-[#020B51] outline-none focus:border-[#020B51]"
+                class="mt-1.5 h-11 w-full rounded-[14px] border border-[#E2E5EF] bg-white px-3.5 text-sm font-medium text-[#020B51] outline-none focus:border-[#020B51]"
                 placeholder="1.0.0"
               >
             </label>
-            <label class="block text-[12px] font-semibold text-[#5B6180]">
+            <label class="block text-[12px] font-semibold text-[#8B8EA3]">
               Dernière version (soft update)
               <input
                 v-model="row.latestVersion"
                 type="text"
-                class="mt-1.5 h-11 w-full rounded-[14px] border border-[#E2E5EF] bg-white px-3.5 text-sm font-normal text-[#020B51] outline-none focus:border-[#020B51]"
+                class="mt-1.5 h-11 w-full rounded-[14px] border border-[#E2E5EF] bg-white px-3.5 text-sm font-medium text-[#020B51] outline-none focus:border-[#020B51]"
                 placeholder="1.2.0"
               >
             </label>
-            <label class="block text-[12px] font-semibold text-[#5B6180]">
+            <label class="block text-[12px] font-semibold text-[#8B8EA3] sm:col-span-2">
               Message force update
               <textarea
                 v-model="row.forceMessage"
                 rows="2"
-                class="mt-1.5 w-full rounded-[14px] border border-[#E2E5EF] bg-white px-3.5 py-2.5 text-sm font-normal text-[#020B51] outline-none focus:border-[#020B51]"
+                class="mt-1.5 w-full rounded-[14px] border border-[#E2E5EF] bg-white px-3.5 py-2.5 text-sm font-medium text-[#020B51] outline-none focus:border-[#020B51]"
+                placeholder="Une nouvelle version est requise pour continuer."
               />
             </label>
-            <label class="block text-[12px] font-semibold text-[#5B6180]">
+            <label class="block text-[12px] font-semibold text-[#8B8EA3] sm:col-span-2">
               Message soft update
               <textarea
                 v-model="row.softMessage"
                 rows="2"
-                class="mt-1.5 w-full rounded-[14px] border border-[#E2E5EF] bg-white px-3.5 py-2.5 text-sm font-normal text-[#020B51] outline-none focus:border-[#020B51]"
+                class="mt-1.5 w-full rounded-[14px] border border-[#E2E5EF] bg-white px-3.5 py-2.5 text-sm font-medium text-[#020B51] outline-none focus:border-[#020B51]"
+                placeholder="Une nouvelle version est disponible."
               />
             </label>
           </div>
 
-          <div class="mt-4 flex justify-end">
+          <div class="flex justify-end border-t border-[#EEF0F6] px-5 py-4">
             <button
               type="button"
-              class="inline-flex h-11 items-center rounded-full bg-[#020B51] px-5 text-sm font-semibold text-white disabled:opacity-50"
+              class="inline-flex h-11 items-center rounded-full bg-[#020B51] px-5 text-sm font-semibold text-white transition hover:bg-[#2F6BFF] disabled:opacity-50"
               :disabled="savingPlatform === row.platform"
               @click="save(row)"
             >
               {{ savingPlatform === row.platform ? 'Enregistrement…' : 'Enregistrer' }}
             </button>
           </div>
-        </article>
+        </section>
       </div>
-    </section>
+
+      <aside class="self-start rounded-[28px] bg-[#020B51] p-5 text-white">
+        <b class="text-base">Comment ça marche</b>
+        <p class="mt-1 text-[12px] leading-relaxed text-[#C9CFF0]">
+          Ces règles sont lues par l’app mobile au démarrage.
+        </p>
+        <ul class="mt-4 space-y-3 text-[13px] leading-relaxed">
+          <li class="rounded-2xl bg-white/10 px-3.5 py-3">
+            <span class="block font-semibold text-[#FFC000]">Version minimale</span>
+            <span class="mt-1 block text-[#C9CFF0]">
+              Mise à jour obligatoire : l’utilisateur ne peut pas continuer sans mettre à jour.
+            </span>
+          </li>
+          <li class="rounded-2xl bg-white/10 px-3.5 py-3">
+            <span class="block font-semibold text-[#FFC000]">Dernière version</span>
+            <span class="mt-1 block text-[#C9CFF0]">
+              Mise à jour recommandée : un message soft invite à mettre à jour, sans bloquer.
+            </span>
+          </li>
+          <li class="rounded-2xl bg-white/10 px-3.5 py-3">
+            <span class="block font-semibold text-[#FFC000]">Inactif</span>
+            <span class="mt-1 block text-[#C9CFF0]">
+              Désactive le contrôle pour la plateforme concernée.
+            </span>
+          </li>
+        </ul>
+      </aside>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-definePageMeta({ layout: false })
+useHead({ title: 'Paramétrages — Versions app' })
 
 type Policy = {
   id: string

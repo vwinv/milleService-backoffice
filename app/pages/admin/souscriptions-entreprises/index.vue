@@ -98,7 +98,7 @@
     </section>
 
     <p class="text-[13px] leading-relaxed text-[#8B8EA3]">
-      Chaque étape met à jour la page « Suivre ma demande » du site. À l’activation, l’entreprise est créée dans la liste des clients.
+      Parcours : dossier + PDF → étude / docs → acceptation → contrat signé → activation de l’espace. Le suivi client est sur « Suivre mon dossier ».
     </p>
   </div>
 </template>
@@ -127,14 +127,22 @@ const errorMsg = ref('')
 const AVATAR_COLORS = ['#D8F3E7', '#DDE7FF', '#FFE8C7', '#F3E0FF', '#FFE0E8', '#E4F0FF']
 
 const kpiCards = computed(() => [
-  { key: 'RECUE', label: 'Demande reçue', count: countBy('RECUE') },
   {
     key: 'EN_ETUDE',
-    label: "En cours d'étude",
-    count:
-      countBy('EN_ETUDE') + countBy('PROPOSITION') + countBy('CONTRAT'),
+    label: "Étude du dossier",
+    count: countBy('EN_ETUDE') + countBy('RECUE') + countBy('DOCS_DEMANDES'),
   },
-  { key: 'ACTIVE', label: 'Offre active', count: countBy('ACTIVE') },
+  {
+    key: 'CONTRAT',
+    label: 'Contrat / signature',
+    count:
+      countBy('ACCEPTEE') +
+      countBy('CONTRAT_ENVOYE') +
+      countBy('CONTRAT_SIGNE') +
+      countBy('PROPOSITION') +
+      countBy('CONTRAT'),
+  },
+  { key: 'ACTIVE', label: 'Espace actif', count: countBy('ACTIVE') },
   { key: 'REFUSEE', label: 'Refusée', count: countBy('REFUSEE') },
 ])
 
@@ -182,13 +190,20 @@ function avatarColor(index: number) {
 function statutLabel(statut: string) {
   switch (statut) {
     case 'RECUE':
-      return 'Demande reçue'
     case 'EN_ETUDE':
+      return 'Étude du dossier'
+    case 'DOCS_DEMANDES':
+      return 'Docs à corriger'
+    case 'ACCEPTEE':
     case 'PROPOSITION':
+      return 'Accepté'
+    case 'CONTRAT_ENVOYE':
     case 'CONTRAT':
-      return "En cours d'étude"
+      return 'Contrat envoyé'
+    case 'CONTRAT_SIGNE':
+      return 'Contrat signé'
     case 'ACTIVE':
-      return 'Offre active'
+      return 'Espace actif'
     case 'REFUSEE':
       return 'Refusée'
     default:
@@ -199,13 +214,18 @@ function statutLabel(statut: string) {
 function statutBadgeClass(statut: string) {
   switch (statut) {
     case 'RECUE':
-      return 'bg-[#FFF3CD] text-[#9A6B00]'
     case 'EN_ETUDE':
-    case 'PROPOSITION':
-    case 'CONTRAT':
       return 'bg-[#FFE8C7] text-[#C45C12]'
+    case 'DOCS_DEMANDES':
+      return 'bg-amber-100 text-amber-800'
+    case 'ACCEPTEE':
+    case 'CONTRAT_SIGNE':
     case 'ACTIVE':
       return 'bg-[#E7F7EE] text-[#127A45]'
+    case 'CONTRAT_ENVOYE':
+    case 'CONTRAT':
+    case 'PROPOSITION':
+      return 'bg-[#E8EEFF] text-[#2F6BFF]'
     case 'REFUSEE':
       return 'bg-[#FFF1F1] text-[#C81E1E]'
     default:

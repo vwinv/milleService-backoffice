@@ -23,6 +23,50 @@
       </button>
     </div>
 
+    <section
+      class="flex flex-wrap items-center justify-between gap-4 rounded-[24px] border px-5 py-4"
+      :class="salaires.unpaidCount
+        ? 'border-rose-200 bg-rose-50'
+        : 'border-[#E8EBF5] bg-white'"
+    >
+      <div class="min-w-0">
+        <p class="text-[12px] font-semibold uppercase tracking-wide text-[#8B8EA3]">
+          Salaires · {{ salaires.periodeLabel || salaires.periode || '…' }}
+        </p>
+        <p class="mt-1 text-sm font-semibold text-[#020B51]">
+          <template v-if="salaires.unpaidCount">
+            <span class="text-rose-700">{{ salaires.unpaidCount }} non payé(s)</span>
+            · {{ formatMoney(salaires.totalUnpaid) }}
+          </template>
+          <template v-else-if="salaires.paidCount">
+            Tous les salaires sont payés ({{ formatMoney(salaires.totalPaid) }})
+          </template>
+          <template v-else>
+            Aucun salarié avec salaire renseigné
+          </template>
+        </p>
+        <p class="mt-1 text-[12px] text-[#5B6180]">
+          Le paiement groupé s’active à partir du {{ salaires.payUnlockDay || 5 }} de chaque mois
+          <template v-if="!salaires.canPay">
+            (aujourd’hui : {{ salaires.dayOfMonth }})
+          </template>
+          · débit wallet Mille Services
+        </p>
+        <p v-if="salaireMsg" class="mt-1 text-[12px] font-medium text-emerald-700">{{ salaireMsg }}</p>
+        <p v-if="salaireError" class="mt-1 text-[12px] font-medium text-rose-700">{{ salaireError }}</p>
+      </div>
+      <button
+        type="button"
+        class="inline-flex h-12 items-center rounded-full px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
+        :class="salaires.canPay && salaires.unpaidCount ? 'bg-rose-600 hover:bg-rose-700' : 'bg-[#C3C7D9]'"
+        :disabled="!salaires.canPay || !salaires.unpaidCount || payingSalaires"
+        :title="salaires.canPay ? 'Payer tous les salaires non réglés' : `Disponible à partir du ${salaires.payUnlockDay || 5}`"
+        @click="payerSalaires"
+      >
+        {{ payingSalaires ? 'Paiement…' : 'Payer tous les salaires' }}
+      </button>
+    </section>
+
     <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
       <div class="flex flex-wrap items-center gap-2">
         <button
@@ -73,6 +117,7 @@
               <th>Superviseur</th>
               <th>Téléphone</th>
               <th>Zone supervisée</th>
+              <th>Salaire</th>
               <th>Affectées</th>
               <th>En cours</th>
               <th>Depuis le</th>
@@ -82,14 +127,18 @@
           </thead>
           <tbody>
             <tr v-if="loadingSup" class="admin-table-empty">
-              <td colspan="8" class="px-5 py-10 text-center text-[#8B8EA3]">Chargement…</td>
+              <td colspan="9" class="px-5 py-10 text-center text-[#8B8EA3]">Chargement…</td>
             </tr>
             <tr v-else-if="!superviseurs.length" class="admin-table-empty">
-              <td colspan="8" class="px-5 py-10 text-center text-[#8B8EA3]">
+              <td colspan="9" class="px-5 py-10 text-center text-[#8B8EA3]">
                 Aucun superviseur. Ajoutez-en un pour commencer.
               </td>
             </tr>
-            <tr v-for="(row, index) in superviseurs" :key="row.id">
+            <tr
+              v-for="(row, index) in superviseurs"
+              :key="row.id"
+              :class="isUnpaid('SUPERVISEUR', row.id) ? 'bg-rose-50' : ''"
+            >
               <td>
                 <div class="flex items-center gap-3">
                   <div
@@ -99,13 +148,26 @@
                     {{ initials(row.displayName) }}
                   </div>
                   <div class="min-w-0">
-                    <p class="truncate font-semibold text-[#020B51]">{{ row.displayName }}</p>
+                    <p
+                      class="truncate font-semibold"
+                      :class="isUnpaid('SUPERVISEUR', row.id) ? 'text-rose-700' : 'text-[#020B51]'"
+                    >
+                      {{ row.displayName }}
+                    </p>
                     <p class="truncate text-[12px] text-[#8B8EA3]">{{ row.email }}</p>
                   </div>
                 </div>
               </td>
               <td class="text-[#5B6180]">{{ row.telephone || '—' }}</td>
               <td class="text-[#5B6180]">{{ formatZones(row.zones) }}</td>
+              <td>
+                <span
+                  class="font-semibold"
+                  :class="isUnpaid('SUPERVISEUR', row.id) ? 'text-rose-700' : 'text-[#020B51]'"
+                >
+                  {{ salaireLabel('SUPERVISEUR', row.id, row.salaireMensuel) }}
+                </span>
+              </td>
               <td class="font-semibold text-[#020B51]">{{ formatInt(row.affectees) }}</td>
               <td class="text-[#5B6180]">{{ formatInt(row.enCours) }}</td>
               <td class="text-[#5B6180]">{{ formatDate(row.startedAt) }}</td>
@@ -143,6 +205,7 @@
               <th>Téléphone</th>
               <th>Métier</th>
               <th>Quartier</th>
+              <th>Salaire</th>
               <th>Affectées</th>
               <th>En cours</th>
               <th>Statut</th>
@@ -151,14 +214,18 @@
           </thead>
           <tbody>
             <tr v-if="loadingPrest" class="admin-table-empty">
-              <td colspan="8" class="px-5 py-10 text-center text-[#8B8EA3]">Chargement…</td>
+              <td colspan="9" class="px-5 py-10 text-center text-[#8B8EA3]">Chargement…</td>
             </tr>
             <tr v-else-if="!prestataires.length" class="admin-table-empty">
-              <td colspan="8" class="px-5 py-10 text-center text-[#8B8EA3]">
+              <td colspan="9" class="px-5 py-10 text-center text-[#8B8EA3]">
                 Aucun prestataire salarié. Ajoutez-en un pour les prestations entreprise.
               </td>
             </tr>
-            <tr v-for="(p, index) in prestataires" :key="p.id">
+            <tr
+              v-for="(p, index) in prestataires"
+              :key="p.id"
+              :class="isUnpaid('PRESTATAIRE_INTERNE', p.id) ? 'bg-rose-50' : ''"
+            >
               <td>
                 <div class="flex items-center gap-3">
                   <div
@@ -168,7 +235,12 @@
                     {{ initials(p.displayName) }}
                   </div>
                   <div class="min-w-0">
-                    <p class="truncate font-semibold text-[#020B51]">{{ p.displayName }}</p>
+                    <p
+                      class="truncate font-semibold"
+                      :class="isUnpaid('PRESTATAIRE_INTERNE', p.id) ? 'text-rose-700' : 'text-[#020B51]'"
+                    >
+                      {{ p.displayName }}
+                    </p>
                     <p class="text-[11px] text-[#8B8EA3]">Salarié MS · sans wallet</p>
                   </div>
                 </div>
@@ -176,6 +248,14 @@
               <td class="text-[#5B6180]">{{ p.telephone || '—' }}</td>
               <td class="font-semibold text-[#020B51]">{{ p.metier || '—' }}</td>
               <td class="text-[#5B6180]">{{ p.quartier || '—' }}</td>
+              <td>
+                <span
+                  class="font-semibold"
+                  :class="isUnpaid('PRESTATAIRE_INTERNE', p.id) ? 'text-rose-700' : 'text-[#020B51]'"
+                >
+                  {{ salaireLabel('PRESTATAIRE_INTERNE', p.id, p.salaireMensuel) }}
+                </span>
+              </td>
               <td class="font-semibold text-[#020B51]">{{ formatInt(p.affectees) }}</td>
               <td class="text-[#5B6180]">{{ formatInt(p.enCours) }}</td>
               <td>
@@ -392,6 +472,7 @@ type Superviseur = {
   startedAt: string
   affectees: number
   enCours: number
+  salaireMensuel?: number | null
 }
 
 type PrestataireInterne = {
@@ -404,9 +485,31 @@ type PrestataireInterne = {
   statut: string
   affectees: number
   enCours: number
+  salaireMensuel?: number | null
 }
 
 type Metier = { id: string; libelle: string }
+
+type SalaireItem = {
+  kind: 'SUPERVISEUR' | 'PRESTATAIRE_INTERNE'
+  id: string
+  montant: number
+  paid: boolean
+}
+
+type SalairesStatus = {
+  periode: string
+  periodeLabel: string
+  dayOfMonth: number
+  canPay: boolean
+  payUnlockDay: number
+  unpaidCount: number
+  paidCount: number
+  totalDue: number
+  totalPaid: number
+  totalUnpaid: number
+  items: SalaireItem[]
+}
 
 const { fetchAdminApi } = useAdminFetch()
 
@@ -419,7 +522,39 @@ const superviseurs = ref<Superviseur[]>([])
 const prestataires = ref<PrestataireInterne[]>([])
 const metiers = ref<Metier[]>([])
 const stats = reactive({ total: 0, prestataires: 0 })
+const salaires = reactive<SalairesStatus>({
+  periode: '',
+  periodeLabel: '',
+  dayOfMonth: new Date().getDate(),
+  canPay: false,
+  payUnlockDay: 5,
+  unpaidCount: 0,
+  paidCount: 0,
+  totalDue: 0,
+  totalPaid: 0,
+  totalUnpaid: 0,
+  items: [],
+})
+const payingSalaires = ref(false)
+const salaireMsg = ref('')
+const salaireError = ref('')
 let searchTimer: ReturnType<typeof setTimeout> | null = null
+
+const unpaidKeys = computed(() => {
+  const set = new Set<string>()
+  for (const item of salaires.items) {
+    if (!item.paid) set.add(`${item.kind}:${item.id}`)
+  }
+  return set
+})
+
+const paidKeys = computed(() => {
+  const map = new Map<string, number>()
+  for (const item of salaires.items) {
+    if (item.paid) map.set(`${item.kind}:${item.id}`, item.montant)
+  }
+  return map
+})
 
 const createOpen = ref(false)
 const creating = ref(false)
@@ -465,10 +600,87 @@ function formatInt(n: number) {
   return new Intl.NumberFormat('fr-FR').format(n || 0)
 }
 
+function formatMoney(n: number) {
+  return `${new Intl.NumberFormat('fr-FR').format(Math.round(n || 0))} F`
+}
+
 function formatDate(value: string) {
   const d = new Date(value)
   if (Number.isNaN(d.getTime())) return '—'
   return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
+function isUnpaid(kind: 'SUPERVISEUR' | 'PRESTATAIRE_INTERNE', id: string) {
+  return unpaidKeys.value.has(`${kind}:${id}`)
+}
+
+function salaireLabel(
+  kind: 'SUPERVISEUR' | 'PRESTATAIRE_INTERNE',
+  id: string,
+  fallback?: number | null,
+) {
+  const key = `${kind}:${id}`
+  if (unpaidKeys.value.has(key)) {
+    const item = salaires.items.find((i) => `${i.kind}:${i.id}` === key)
+    return item ? `${formatMoney(item.montant)} · impayé` : 'Impayé'
+  }
+  if (paidKeys.value.has(key)) {
+    return `${formatMoney(paidKeys.value.get(key) || 0)} · payé`
+  }
+  if (fallback != null && fallback > 0) return formatMoney(fallback)
+  return '—'
+}
+
+function applySalairesPayload(payload: Record<string, unknown>) {
+  salaires.periode = String(payload.periode || '')
+  salaires.periodeLabel = String(payload.periodeLabel || '')
+  salaires.dayOfMonth = Number(payload.dayOfMonth) || new Date().getDate()
+  salaires.canPay = Boolean(payload.canPay)
+  salaires.payUnlockDay = Number(payload.payUnlockDay) || 5
+  salaires.unpaidCount = Number(payload.unpaidCount) || 0
+  salaires.paidCount = Number(payload.paidCount) || 0
+  salaires.totalDue = Number(payload.totalDue) || 0
+  salaires.totalPaid = Number(payload.totalPaid) || 0
+  salaires.totalUnpaid = Number(payload.totalUnpaid) || 0
+  salaires.items = Array.isArray(payload.items)
+    ? (payload.items as SalaireItem[])
+    : []
+}
+
+async function loadSalaires() {
+  try {
+    const response = await fetchAdminApi<unknown>('/admin/rh/salaires')
+    applySalairesPayload(unwrap(response))
+  } catch {
+    /* non bloquant pour la liste */
+  }
+}
+
+async function payerSalaires() {
+  if (!salaires.canPay || !salaires.unpaidCount) return
+  if (
+    !confirm(
+      `Payer ${salaires.unpaidCount} salaire(s) pour un total de ${formatMoney(salaires.totalUnpaid)} ? Le wallet Mille Services sera débité.`,
+    )
+  ) {
+    return
+  }
+  payingSalaires.value = true
+  salaireError.value = ''
+  salaireMsg.value = ''
+  try {
+    const response = await fetchAdminApi('/admin/rh/salaires/payer', {}, 'POST')
+    const payload = unwrap(response)
+    applySalairesPayload(payload)
+    salaireMsg.value =
+      typeof payload.message === 'string'
+        ? payload.message
+        : 'Salaires payés.'
+  } catch (error) {
+    salaireError.value = extractErrorMessage(error)
+  } finally {
+    payingSalaires.value = false
+  }
 }
 
 function parseZones(text: string) {
@@ -516,8 +728,12 @@ async function loadSuperviseurs() {
     const s = (payload.stats || {}) as Record<string, number>
     stats.total = Number(s.total ?? superviseurs.value.length) || 0
     if (s.prestataires != null) stats.prestataires = Number(s.prestataires) || 0
-  } catch {
-    errorMsg.value = 'Impossible de charger les superviseurs.'
+  } catch (error) {
+    const detail = extractErrorMessage(error)
+    errorMsg.value =
+      detail && detail !== 'Création impossible.'
+        ? `Impossible de charger les superviseurs. ${detail}`
+        : 'Impossible de charger les superviseurs.'
     superviseurs.value = []
   } finally {
     loadingSup.value = false
@@ -678,10 +894,12 @@ watch(searchQ, () => {
 
 onMounted(() => {
   void loadSuperviseurs()
+  void loadSalaires()
 })
 
 onActivated(() => {
   void loadSuperviseurs()
+  void loadSalaires()
   if (activeTab.value === 'prestataires') void loadPrestataires(true)
 })
 </script>

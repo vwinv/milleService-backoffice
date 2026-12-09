@@ -71,28 +71,41 @@
             >
           </div>
 
+          <p v-if="loadingServices" class="mb-3 text-sm text-[#8B8EA3]">Chargement des métiers…</p>
+          <p v-else-if="!catalogServices.length" class="mb-3 text-sm text-amber-700">
+            Aucun métier professionnel disponible pour le moment.
+          </p>
+
           <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
             <button
               v-for="s in shownServices"
-              :key="s"
+              :key="s.id"
               type="button"
               class="flex flex-col items-center gap-1.5 rounded-[20px] px-1 pb-3 pt-3.5 text-center text-[12px] font-semibold leading-snug transition"
-              :class="form.svc === s
+              :class="form.svcId === s.id
                 ? 'border-2 border-[#020B51] bg-[#EEF2FF]'
                 : 'border-2 border-[#EEF0F6] bg-[#F8F9FD] hover:border-[#D5D9E8]'"
               @click="selectSvc(s)"
             >
               <span
+                v-if="s.icone"
                 class="inline-flex h-[42px] w-[42px] items-center justify-center"
-                v-html="serviceIconHtml(s, 42)"
+              >
+                <img :src="s.icone" :alt="s.libelle" class="h-9 w-9 object-contain">
+              </span>
+              <span
+                v-else
+                class="inline-flex h-[42px] w-[42px] items-center justify-center"
+                v-html="serviceIconHtml(s.libelle, 42)"
               />
-              {{ s }}
+              {{ s.libelle }}
             </button>
           </div>
 
-          <template v-if="form.svc && specsForSvc.length">
+          <template v-if="form.svcId">
             <b class="mt-5 block text-sm">Prestations souhaitées (facultatif)</b>
-            <div class="mt-1.5">
+            <p v-if="loadingSpecs" class="mt-2 text-sm text-[#8B8EA3]">Chargement des prestations…</p>
+            <div v-else-if="specsForSvc.length" class="mt-1.5">
               <button
                 v-for="opt in specsForSvc"
                 :key="opt"
@@ -113,6 +126,9 @@
                 <span class="flex-1">{{ opt }}</span>
               </button>
             </div>
+            <p v-else class="mt-2 text-sm text-[#8B8EA3]">
+              Aucune prestation catalogue pour ce métier.
+            </p>
           </template>
         </section>
 
@@ -430,91 +446,11 @@ const { fetchEntreprisesApi } = useEntreprisesApi()
 const {espace,loadEspace} = useEntrepriseEspace()
 const token = computed(() => getEntrepriseAccessToken())
 
-const SVC_E = [
-  'Ménage',
-  'Climatisation',
-  'Électricité',
-  'Plomberie',
-  'Vidéosurveillance',
-  'Jardinage',
-  'Peinture',
-  'Réseaux informatiques',
-  'Serrurerie',
-  'Technicien CHR',
-]
-
-const ALL_SVC = [
-  ...SVC_E,
-  'Froid et frigoriste',
-  'Électroménager',
-  'Nettoyage',
-  'Lessive et repassage',
-  'Menuiserie',
-  'Maçonnerie',
-  'Carrelage',
-  'Débouchage',
-]
-
-const SPECS: Record<string, string[]> = {
-  Ménage: ['Ménage complet', 'Repassage', 'Vitres', 'Grand nettoyage', 'Après travaux', 'Bureaux'],
-  Climatisation: [
-    'Installation de clim',
-    'Entretien et recharge',
-    'Réfrigérateur',
-    'Dépannage',
-    'Climatiseur split',
-    'Chambre froide',
-  ],
-  Électricité: [
-    'Tableau électrique',
-    'Prises et éclairage',
-    'Dépannage',
-    'Mise aux normes',
-    'Câblage',
-    'Groupe électrogène',
-  ],
-  Plomberie: [
-    'Fuites et robinetterie',
-    'Chauffe-eau',
-    'Débouchage',
-    'Sanitaires',
-    'Installation de douche',
-    "Compteur d'eau",
-  ],
-  Vidéosurveillance: [
-    'Installation caméras',
-    'Enregistreur NVR',
-    'Maintenance',
-    'Alarme',
-    'Contrôle d’accès',
-    'Câblage',
-  ],
-  Jardinage: [
-    'Tonte',
-    'Taille de haies',
-    'Arrosage',
-    'Désherbage',
-    'Plantation',
-    'Entretien espaces verts',
-  ],
-  Peinture: ['Peinture intérieure', 'Façade', 'Enduit', 'Décoration murale', 'Vernis', 'Papier peint'],
-  'Réseaux informatiques': [
-    'Réseau Wi-Fi',
-    'Installation de PC',
-    'Vidéosurveillance',
-    'Dépannage informatique',
-    'Imprimantes',
-    'Câblage réseau',
-  ],
-  Serrurerie: ['Ouverture de porte', 'Changement de serrure', 'Blindage', 'Cylindre', 'Clés', 'Coffre'],
-  'Technicien CHR': [
-    'Four',
-    'Friteuse',
-    'Chambre froide',
-    'Lave-vaisselle',
-    'Hotte',
-    'Maintenance cuisine',
-  ],
+type CatalogService = {
+  id: string
+  libelle: string
+  slug?: string
+  icone?: string | null
 }
 
 type Site = {
@@ -528,12 +464,17 @@ type Site = {
 }
 
 const sites = ref<Site[]>([])
+const catalogServices = ref<CatalogService[]>([])
 const loadingSites = ref(true)
+const loadingServices = ref(true)
+const loadingSpecs = ref(false)
+const specsForSvc = ref<string[]>([])
 const svcQ = ref('')
 const saving = ref(false)
 const formError = ref('')
 
 const form = reactive({
+  svcId: '' as string,
   svc: '' as string,
   opts: {} as Record<string, boolean>,
   siteMode: 'exist' as 'exist' | 'new',
@@ -570,19 +511,43 @@ function norm(s: string) {
 
 const shownServices = computed(() => {
   const q = norm(svcQ.value.trim())
-  if (!q) {
-    const list = [...SVC_E]
-    if (form.svc && !list.includes(form.svc)) list.push(form.svc)
-    return list
-  }
-  return ALL_SVC.filter((n) => norm(n).includes(q)).slice(0, 15)
+  const list = catalogServices.value
+  if (!q) return list
+  return list.filter((s) => norm(s.libelle).includes(q)).slice(0, 30)
 })
 
-const specsForSvc = computed(() => SPECS[form.svc] || [])
-
-function selectSvc(s: string) {
-  form.svc = s
+async function selectSvc(s: CatalogService) {
+  form.svcId = s.id
+  form.svc = s.libelle
   form.opts = {}
+  specsForSvc.value = []
+  loadingSpecs.value = true
+  try {
+    const rows = await fetchEntreprisesApi<Array<{ id?: string; libelle?: string }>>(
+      `/services/${encodeURIComponent(s.id)}/prestations`,
+    )
+    specsForSvc.value = (Array.isArray(rows) ? rows : [])
+      .map((r) => String(r?.libelle || '').trim())
+      .filter(Boolean)
+  } catch {
+    specsForSvc.value = []
+  } finally {
+    loadingSpecs.value = false
+  }
+}
+
+async function loadCatalogServices() {
+  loadingServices.value = true
+  try {
+    const rows = await fetchEntreprisesApi<CatalogService[]>(
+      '/services?audience=professionnel',
+    )
+    catalogServices.value = Array.isArray(rows) ? rows : []
+  } catch {
+    catalogServices.value = []
+  } finally {
+    loadingServices.value = false
+  }
 }
 
 function toggleOpt(opt: string) {
@@ -672,7 +637,7 @@ const canCreateDemandes = computed(() => {
 
 const canSubmit = computed(() => {
   if (!canCreateDemandes.value) return false
-  if (!form.svc) return false
+  if (!form.svcId || !form.svc) return false
   if (quotaMax.value != null && quotaUsed.value + prestationsNeeded.value > quotaMax.value) {
     return false
   }
@@ -761,6 +726,7 @@ async function create() {
 
 onMounted(async () => {
   loadingSites.value = true
+  void loadCatalogServices()
   try {
     const res = await fetchEntreprisesApi<{ items: Site[] }>('/entreprises/sites', {
       token: token.value,
