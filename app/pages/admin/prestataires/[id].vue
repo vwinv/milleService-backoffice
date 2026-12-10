@@ -633,7 +633,14 @@
             </div>
           </div>
 
-          <div v-if="abonnementPaymentMethod !== 'cash'" class="mt-4">
+          <p
+            v-if="abonnementPaymentMethod === 'touchpay'"
+            class="mt-4 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600"
+          >
+            Une page de paiement sécurisée TouchPay s’ouvrira dans un nouvel onglet (Wave, Orange Money, Free Money, carte).
+          </p>
+
+          <div v-if="abonnementPaymentMethod !== 'cash' && abonnementPaymentMethod !== 'touchpay'" class="mt-4">
             <label class="mb-2 block text-sm font-medium text-slate-600">
               Téléphone {{ abonnementPaymentMethod === 'wave_sn' ? 'Wave' : 'Orange Money' }}
             </label>
@@ -741,7 +748,7 @@ type AbonnementOffreOption = {
   actif: boolean
 }
 
-type AbonnementPaymentMethod = 'cash' | 'wave_sn' | 'orange_money_sn'
+type AbonnementPaymentMethod = 'cash' | 'wave_sn' | 'orange_money_sn' | 'touchpay'
 
 const id = computed(() => String(route.params.id || ''))
 
@@ -829,11 +836,32 @@ const abonnementPaymentError = ref('')
 const abonnementPaymentInfo = ref('')
 let abonnementPollAborted = false
 
-const abonnementPaymentMethods: Array<{ value: AbonnementPaymentMethod; label: string }> = [
-  { value: 'cash', label: 'Cash' },
-  { value: 'wave_sn', label: 'Wave' },
-  { value: 'orange_money_sn', label: 'Orange Money' },
-]
+
+/** Prestataire de paiement externe (TouchPay) : pas de Wave / OM, un seul bouton. */
+const externalCheckout = ref(false)
+async function loadPaymentConfig() {
+  try {
+    const response = await fetchAdminApi<unknown>('/paiement/config')
+    const r = response as { data?: { externalCheckout?: boolean }; externalCheckout?: boolean }
+    externalCheckout.value = (r?.data ?? r)?.externalCheckout === true
+  } catch {
+    externalCheckout.value = false
+  }
+}
+onMounted(loadPaymentConfig)
+
+const abonnementPaymentMethods = computed<Array<{ value: AbonnementPaymentMethod; label: string }>>(() =>
+  externalCheckout.value
+    ? [
+        { value: 'cash', label: 'Cash' },
+        { value: 'touchpay', label: 'Payer avec TouchPay' },
+      ]
+    : [
+        { value: 'cash', label: 'Cash' },
+        { value: 'wave_sn', label: 'Wave' },
+        { value: 'orange_money_sn', label: 'Orange Money' },
+      ],
+)
 
 const abonnementActionLabel = computed(() =>
   p.value?.abonnementCourant ? "Renouveler l'abonnement" : 'Créer un abonnement',
@@ -841,13 +869,17 @@ const abonnementActionLabel = computed(() =>
 
 const canSubmitAbonnement = computed(() => {
   if (!abonnementOffreId.value) return false
-  if (abonnementPaymentMethod.value === 'cash') return true
+  if (abonnementPaymentMethod.value === 'cash' || abonnementPaymentMethod.value === 'touchpay') return true
   const phone = abonnementPaymentPhone.value.replace(/\s+/g, '')
   return phone.length >= 8
 })
 
 const abonnementConfirmLabel = computed(() =>
-  abonnementPaymentMethod.value === 'cash' ? 'Enregistrer le paiement' : 'Lancer le paiement',
+  abonnementPaymentMethod.value === 'cash'
+    ? 'Enregistrer le paiement'
+    : abonnementPaymentMethod.value === 'touchpay'
+      ? 'Payer avec TouchPay'
+      : 'Lancer le paiement',
 )
 
 const docActionLoadingId = computed(() => {
@@ -1085,7 +1117,7 @@ async function submitAbonnement() {
         body: {
           offreId: abonnementOffreId.value,
           method: abonnementPaymentMethod.value,
-          ...(abonnementPaymentMethod.value !== 'cash'
+          ...(abonnementPaymentMethod.value !== 'cash' && abonnementPaymentMethod.value !== 'touchpay'
             ? { telephone: abonnementPaymentPhone.value.replace(/\s+/g, '') }
             : {}),
         },
@@ -1098,8 +1130,12 @@ async function submitAbonnement() {
     if (paymentStatus === 'pending_payment') {
       const invoiceToken = String(payload.invoiceToken ?? '').trim()
       if (!invoiceToken) {
-        abonnementPaymentError.value = 'Réponse SamirPay incomplète (token manquant).'
+        abonnementPaymentError.value = 'Réponse incomplète du prestataire de paiement (token manquant).'
         return
+      }
+      const checkoutUrl = String(payload.checkoutUrl ?? '').trim()
+      if (abonnementPaymentMethod.value === 'touchpay' && checkoutUrl) {
+        window.open(checkoutUrl, '_blank', 'noopener')
       }
       abonnementPaymentSaving.value = false
       await pollAbonnementPaydunya(prestataireId, invoiceToken)

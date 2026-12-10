@@ -237,7 +237,14 @@
             </div>
           </div>
 
-          <div v-if="paymentMethod !== 'cash'" class="mt-4">
+          <p
+            v-if="paymentMethod === 'touchpay'"
+            class="mt-4 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600"
+          >
+            Une page de paiement sécurisée TouchPay s’ouvrira dans un nouvel onglet (Wave, Orange Money, Free Money, carte).
+          </p>
+
+          <div v-if="paymentMethod !== 'cash' && paymentMethod !== 'touchpay'" class="mt-4">
             <label class="mb-2 block text-sm font-medium text-slate-600">
               Téléphone {{ paymentMethod === 'wave_sn' ? 'Wave' : 'Orange Money' }}
             </label>
@@ -372,13 +379,33 @@ watch([statutFilter, localSearch], () => {
 /** Jours avant la fin : afficher « Expire dans… » et le bouton de renouvellement. */
 const EXPIRING_SOON_DAYS = 7
 
-type PaymentMethod = 'cash' | 'wave_sn' | 'orange_money_sn'
+type PaymentMethod = 'cash' | 'wave_sn' | 'orange_money_sn' | 'touchpay'
 
-const paymentMethods: Array<{ value: PaymentMethod; label: string }> = [
-  { value: 'cash', label: 'Cash' },
-  { value: 'wave_sn', label: 'Wave' },
-  { value: 'orange_money_sn', label: 'Orange Money' },
-]
+
+/** Prestataire de paiement externe (TouchPay) : pas de Wave / OM, un seul bouton. */
+const externalCheckout = ref(false)
+async function loadPaymentConfig() {
+  try {
+    const response = await fetchAdminApi<unknown>('/paiement/config')
+    const r = response as { data?: { externalCheckout?: boolean }; externalCheckout?: boolean }
+    externalCheckout.value = (r?.data ?? r)?.externalCheckout === true
+  } catch {
+    externalCheckout.value = false
+  }
+}
+
+const paymentMethods = computed<Array<{ value: PaymentMethod; label: string }>>(() =>
+  externalCheckout.value
+    ? [
+        { value: 'cash', label: 'Cash' },
+        { value: 'touchpay', label: 'Payer avec TouchPay' },
+      ]
+    : [
+        { value: 'cash', label: 'Cash' },
+        { value: 'wave_sn', label: 'Wave' },
+        { value: 'orange_money_sn', label: 'Orange Money' },
+      ],
+)
 
 const offresActives = ref<OffreOption[]>([])
 const createModalOpen = ref(false)
@@ -405,12 +432,13 @@ let pollAborted = false
 
 const canSubmitPayment = computed(() => {
   if (!selectedOffreId.value) return false
-  if (paymentMethod.value === 'cash') return true
+  if (paymentMethod.value === 'cash' || paymentMethod.value === 'touchpay') return true
   return paymentPhone.value.replace(/\s+/g, '').length >= 8
 })
 
 const confirmLabel = computed(() => {
   if (paymentMethod.value === 'cash') return 'Enregistrer le paiement'
+  if (paymentMethod.value === 'touchpay') return 'Payer avec TouchPay'
   return 'Lancer le paiement'
 })
 
@@ -424,7 +452,7 @@ const filteredCreatePrestataires = computed(() => {
 })
 
 onMounted(async () => {
-  await Promise.all([loadOffres(), loadAbonnements()])
+  await Promise.all([loadOffres(), loadAbonnements(), loadPaymentConfig()])
 })
 
 function unwrapList<T>(response: unknown): {
@@ -674,7 +702,7 @@ async function submitPayment() {
         body: {
           offreId: selectedOffreId.value,
           method: paymentMethod.value,
-          ...(paymentMethod.value !== 'cash'
+          ...(paymentMethod.value !== 'cash' && paymentMethod.value !== 'touchpay'
             ? { telephone: paymentPhone.value.replace(/\s+/g, '') }
             : {}),
         },
@@ -687,8 +715,12 @@ async function submitPayment() {
     if (paymentStatus === 'pending_payment') {
       const invoiceToken = String(payload.invoiceToken ?? '').trim()
       if (!invoiceToken) {
-        paymentError.value = 'Réponse SamirPay incomplète (token manquant).'
+        paymentError.value = 'Réponse incomplète du prestataire de paiement (token manquant).'
         return
+      }
+      const checkoutUrl = String(payload.checkoutUrl ?? '').trim()
+      if (paymentMethod.value === 'touchpay' && checkoutUrl) {
+        window.open(checkoutUrl, '_blank', 'noopener')
       }
       pendingInvoiceToken.value = invoiceToken
       paymentSaving.value = false
